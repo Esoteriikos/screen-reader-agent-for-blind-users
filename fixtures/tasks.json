@@ -508,12 +508,12 @@
     "steps": [
       {
         "say": "type York into From",
-        "role": "textbox",
+        "role": "combobox",
         "name": "From"
       },
       {
         "say": "type Leeds into the To field",
-        "role": "textbox",
+        "role": "combobox",
         "name": "To"
       },
       {

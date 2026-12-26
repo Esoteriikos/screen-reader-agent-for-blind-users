@@ -108,6 +108,8 @@ class Proposal:
 
 
 def _role_word(n: Node) -> str:
+    if n.role == "combobox" and n.tag == "input":
+        return "text field"
     return {
         "textbox": "text field",
         "searchbox": "search field",
@@ -307,6 +309,10 @@ def _resolve(kind: str, node: Node, text: str) -> Proposal:
         kind = "uncheck" if "checked" in node.states else "check"
     if kind == "uncheck" and node.role == "radio":
         return Proposal(None, "A radio button is cleared by choosing another option.")
+    if kind == "fill" and node.tag == "select":
+        kind = "select"  # "type Parking fine into Topic" on a drop-down
+    elif kind == "select" and node.tag == "input" and node.role == "combobox":
+        kind = "fill"
     if kind == "select" and node.options:
         exact = [o for o in node.options if o.lower() == text.lower()]
         partial = [o for o in node.options if text.lower() in o.lower()]
