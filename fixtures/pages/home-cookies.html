@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<!-- Modelled on a site home page with a cookie consent dialog that appears
+     before the content, built as an ARIA dialog with reject and accept buttons. -->
+<html lang="en"><head><meta charset="utf-8"><title>Home - Riverside Libraries</title></head>
+<body>
+<div id="cookie" role="dialog" aria-modal="true" aria-labelledby="ck-title">
+  <h2 id="ck-title">We use cookies</h2>
+  <p>Essential cookies make the site work. Optional cookies help us improve it.</p>
+  <button type="button" onclick="choose('Preferences saved. Only essential cookies are used.')">Reject non-essential cookies</button>
+  <button type="button" onclick="choose('Preferences saved. All cookies accepted.')">Accept all cookies</button>
+  <a href="cookies.html">Cookie settings</a>
+</div>
+<header><a href="home-cookies.html"><img src="" alt="Riverside Libraries home"></a>
+<nav aria-label="Main"><ul><li><a href="search-results.html">Search the catalogue</a></li><li><a href="events.html">Events</a></li><li><a href="join.html">Join the library</a></li><li><a href="opening.html">Opening hours</a></li></ul></nav></header>
+<main>
+  <h1>Riverside Libraries</h1>
+  <p>Six branches, one card. Borrow books, e-books and audiobooks for free.</p>
+  <h2>This week</h2>
+  <ul><li><a href="events.html#story">Story time, Saturday 10am</a></li><li><a href="events.html#code">Code club, Wednesday 4pm</a></li></ul>
+</main>
+<footer><a href="privacy.html">Privacy</a></footer>
+<p id="status" role="status"></p>
+<script>function choose(t){document.getElementById('cookie').remove();document.getElementById('status').textContent=t;}</script>
+</body></html>

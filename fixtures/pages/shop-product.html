@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<!-- Modelled on a clothing retailer's product page: breadcrumb, product
+     heading, price, size and quantity controls, add to basket, an accordion
+     of details and delivery, and a live region that announces the basket. -->
+<html lang="en"><head><meta charset="utf-8"><title>Wool jumper - Northway Clothing</title></head>
+<body>
+<header>
+  <a href="shop.html"><img src="" alt="Northway Clothing home"></a>
+  <nav aria-label="Shop">
+    <ul><li><a href="women.html">Women</a></li><li><a href="men.html">Men</a></li><li><a href="kids.html">Kids</a></li><li><a href="sale.html">Sale</a></li></ul>
+  </nav>
+  <a href="basket.html">Basket, <span id="basket-count">0</span> items</a>
+</header>
+<main>
+  <nav aria-label="Breadcrumb"><ol><li><a href="shop.html">Home</a></li><li><a href="men.html">Men</a></li><li><a href="knitwear.html">Knitwear</a></li></ol></nav>
+  <h1>Wool jumper</h1>
+  <p>£49. Soft lambswool, machine washable. In stock.</p>
+  <form aria-label="Add to basket" onsubmit="return add(event)">
+    <label for="size">Size</label>
+    <select id="size" name="size" required>
+      <option value="">Choose a size</option>
+      <option>Small</option><option>Medium</option><option>Large</option><option>Extra large</option>
+    </select>
+    <label for="qty">Quantity</label>
+    <input id="qty" name="qty" type="number" min="1" max="10" value="1">
+    <button type="submit">Add to basket</button>
+  </form>
+  <p id="basket-status" role="status" aria-live="polite"></p>
+  <h2>About this item</h2>
+  <details><summary>Details</summary><p>Crew neck, ribbed cuffs and hem. 100% lambswool.</p></details>
+  <details><summary>Delivery and returns</summary><p>Free delivery over £40. Returns within 28 days.</p></details>
+  <details><summary>Reviews (12)</summary><p>Average 4.5 out of 5.</p></details>
+  <h2>You may also like</h2>
+  <ul><li><a href="scarf.html">Wool scarf</a></li><li><a href="hat.html">Beanie hat</a></li></ul>
+</main>
+<footer><a href="help.html">Help</a> <a href="privacy.html">Privacy</a></footer>
+<script>
+function add(e) {
+  e.preventDefault();
+  const size = document.getElementById("size").value;
+  const qty = document.getElementById("qty").value;
+  if (!size) { document.getElementById("basket-status").textContent = "Choose a size first."; return false; }
+  document.getElementById("basket-count").textContent = qty;
+  document.getElementById("basket-status").textContent = "Added " + qty + " Wool jumper, size " + size + ", to your basket.";
+  return false;
+}
+</script>
+</body></html>

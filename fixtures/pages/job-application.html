@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<!-- Modelled on a job board application form: personal details, experience
+     drop-down, a CV upload, work permission radios and an irreversible submit. -->
+<html lang="en"><head><meta charset="utf-8"><title>Apply: Library Assistant - Riverside Jobs</title></head>
+<body>
+<header><a href="jobs.html"><img src="" alt="Riverside Jobs home"></a>
+<nav aria-label="Main"><ul><li><a href="jobs.html">Search jobs</a></li><li><a href="saved.html">Saved jobs</a></li><li><a href="account.html">Account</a></li></ul></nav></header>
+<main>
+  <h1>Apply for Library Assistant</h1>
+  <p>Riverside Libraries. Part time, £22,000 pro rata. Closes 31 January.</p>
+  <form aria-label="Application" action="done.html" method="get">
+    <p><label for="name">Full name</label><input id="name" name="name" required></p>
+    <p><label for="email">Email address</label><input id="email" name="email" type="email" required></p>
+    <p><label for="phone">Phone number</label><input id="phone" name="phone" type="tel"></p>
+    <p><label for="exp">Years of experience</label>
+      <select id="exp" name="exp"><option>None</option><option>Under 1 year</option><option>1 to 3 years</option><option>3 to 5 years</option><option>More than 5 years</option></select></p>
+    <p><label for="cv">Upload your CV</label><input id="cv" name="cv" type="file"></p>
+    <fieldset><legend>Right to work in the UK</legend>
+      <p><input type="radio" id="rtw-yes" name="rtw" value="yes"><label for="rtw-yes">Yes</label></p>
+      <p><input type="radio" id="rtw-no" name="rtw" value="no"><label for="rtw-no">No</label></p>
+    </fieldset>
+    <p><label for="cover">Why do you want this job?</label><textarea id="cover" name="cover" rows="5"></textarea></p>
+    <button type="submit">Submit application</button>
+    <button type="button" onclick="document.getElementById('status').textContent='Draft saved.'">Save draft</button>
+  </form>
+  <p id="status" role="status"></p>
+</main>
+<footer><a href="privacy.html">Privacy</a></footer>
+</body></html>

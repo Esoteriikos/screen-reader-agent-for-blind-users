@@ -1,0 +1,600 @@
+[
+  {
+    "id": "contact-form",
+    "page": "contact.html",
+    "goal": "Send the council a message about a parking fine.",
+    "steps": [
+      {
+        "say": "type Ada Lovelace into Full name",
+        "role": "textbox",
+        "name": "Full name"
+      },
+      {
+        "say": "type ada@example.org into Email address",
+        "role": "textbox",
+        "name": "Email address"
+      },
+      {
+        "say": "choose Parking fine in Topic",
+        "role": "combobox",
+        "name": "Topic"
+      },
+      {
+        "say": "type I paid in January into Your message",
+        "role": "textbox",
+        "name": "Your message"
+      },
+      {
+        "say": "click Send message",
+        "role": "button",
+        "name": "Send message"
+      }
+    ],
+    "success": {
+      "url": [
+        "done.html",
+        "name=Ada+Lovelace",
+        "topic=Parking+fine",
+        "message=I+paid+in+January"
+      ],
+      "text": [
+        "Thank you"
+      ]
+    }
+  },
+  {
+    "id": "contact-accessibility",
+    "page": "contact.html",
+    "goal": "Find the accessibility statement.",
+    "steps": [
+      {
+        "say": "open Accessibility statement",
+        "role": "link",
+        "name": "Accessibility statement"
+      }
+    ],
+    "success": {
+      "url": [
+        "accessibility.html"
+      ],
+      "text": [
+        "Accessibility statement"
+      ]
+    }
+  },
+  {
+    "id": "news-exam-story",
+    "page": "news.html",
+    "goal": "Open the story about exam results day.",
+    "steps": [
+      {
+        "say": "open Exam results day: what to expect",
+        "role": "link",
+        "name": "Exam results day: what to expect"
+      }
+    ],
+    "success": {
+      "url": [
+        "story-4.html"
+      ],
+      "text": [
+        "Exam results day"
+      ]
+    }
+  },
+  {
+    "id": "news-chip-story",
+    "page": "news.html",
+    "goal": "Open the story about the chip shortage, far down the page.",
+    "steps": [
+      {
+        "say": "open Chip shortage eases for carmakers",
+        "role": "link",
+        "name": "Chip shortage eases for carmakers"
+      }
+    ],
+    "success": {
+      "url": [
+        "story-12.html"
+      ],
+      "text": [
+        "Chip shortage"
+      ]
+    }
+  },
+  {
+    "id": "shop-add-to-basket",
+    "page": "shop-product.html",
+    "goal": "Add two medium jumpers to the basket.",
+    "steps": [
+      {
+        "say": "choose Medium in Size",
+        "role": "combobox",
+        "name": "Size"
+      },
+      {
+        "say": "type 2 into Quantity",
+        "role": "spinbutton",
+        "name": "Quantity"
+      },
+      {
+        "say": "click Add to basket",
+        "role": "button",
+        "name": "Add to basket"
+      }
+    ],
+    "success": {
+      "text": [
+        "Added 2 Wool jumper, size Medium, to your basket."
+      ]
+    }
+  },
+  {
+    "id": "checkout",
+    "page": "checkout.html",
+    "goal": "Place the order with next day delivery.",
+    "steps": [
+      {
+        "say": "type Ada Lovelace into Full name",
+        "role": "textbox",
+        "name": "Full name"
+      },
+      {
+        "say": "type 1 High Street into Address line 1",
+        "role": "textbox",
+        "name": "Address line 1"
+      },
+      {
+        "say": "type York into Town or city",
+        "role": "textbox",
+        "name": "Town or city"
+      },
+      {
+        "say": "type YO1 7HH into Postcode",
+        "role": "textbox",
+        "name": "Postcode"
+      },
+      {
+        "say": "choose Next day for Delivery option",
+        "role": "radio",
+        "name": "Next day, £4.99"
+      },
+      {
+        "say": "click Place order",
+        "role": "button",
+        "name": "Place order"
+      }
+    ],
+    "success": {
+      "url": [
+        "done.html",
+        "city=York",
+        "postcode=YO1+7HH",
+        "delivery=next"
+      ],
+      "text": [
+        "Thank you"
+      ]
+    }
+  },
+  {
+    "id": "settings-marketing-off",
+    "page": "settings.html",
+    "goal": "Stop marketing emails and save.",
+    "steps": [
+      {
+        "say": "turn off Marketing emails",
+        "role": "switch",
+        "name": "Marketing emails"
+      },
+      {
+        "say": "click Save changes",
+        "role": "button",
+        "name": "Save changes"
+      }
+    ],
+    "success": {
+      "url": [
+        "done.html",
+        "orders=on"
+      ],
+      "url_not": [
+        "marketing="
+      ],
+      "text": [
+        "Thank you"
+      ]
+    }
+  },
+  {
+    "id": "settings-delete-account",
+    "page": "settings.html",
+    "goal": "Delete the account.",
+    "steps": [
+      {
+        "say": "click Delete my account",
+        "role": "button",
+        "name": "Delete my account"
+      }
+    ],
+    "success": {
+      "text": [
+        "Account deletion requested."
+      ]
+    }
+  },
+  {
+    "id": "faq-reset-password",
+    "page": "faq.html",
+    "goal": "Find out how to reset a password.",
+    "steps": [
+      {
+        "say": "open How do I reset my password?",
+        "role": "button",
+        "name": "How do I reset my password?"
+      }
+    ],
+    "success": {
+      "text": [
+        "follow the emailed link"
+      ]
+    }
+  },
+  {
+    "id": "library-filter",
+    "page": "search-results.html",
+    "goal": "Show only available books, newest first.",
+    "steps": [
+      {
+        "say": "tick Available now",
+        "role": "checkbox",
+        "name": "Available now"
+      },
+      {
+        "say": "choose Newest first in Sort by",
+        "role": "combobox",
+        "name": "Sort by"
+      },
+      {
+        "say": "click Apply filters",
+        "role": "button",
+        "name": "Apply filters"
+      }
+    ],
+    "success": {
+      "url": [
+        "done.html",
+        "avail=on",
+        "sort=Newest+first"
+      ],
+      "text": [
+        "Thank you"
+      ]
+    }
+  },
+  {
+    "id": "library-next-page",
+    "page": "search-results.html",
+    "goal": "Go to the next page of results.",
+    "steps": [
+      {
+        "say": "click Next page",
+        "role": "link",
+        "name": "Next page"
+      }
+    ],
+    "success": {
+      "url": [
+        "page=2"
+      ],
+      "text": [
+        "Search results"
+      ]
+    }
+  },
+  {
+    "id": "event-register",
+    "page": "event-register.html",
+    "goal": "Register for two supporter tickets.",
+    "steps": [
+      {
+        "say": "choose Supporter for Ticket type",
+        "role": "radio",
+        "name": "Supporter, £10"
+      },
+      {
+        "say": "type 2 into Number of tickets",
+        "role": "spinbutton",
+        "name": "Number of tickets"
+      },
+      {
+        "say": "type Ada Lovelace into Your name",
+        "role": "textbox",
+        "name": "Your name"
+      },
+      {
+        "say": "type ada@example.org into Email address",
+        "role": "textbox",
+        "name": "Email address"
+      },
+      {
+        "say": "tick I agree to the terms and conditions",
+        "role": "checkbox",
+        "name": "I agree to the terms and conditions"
+      },
+      {
+        "say": "click Register",
+        "role": "button",
+        "name": "Register"
+      }
+    ],
+    "success": {
+      "url": [
+        "done.html",
+        "ticket=supporter",
+        "count=2",
+        "terms=on"
+      ],
+      "text": [
+        "Thank you"
+      ]
+    }
+  },
+  {
+    "id": "inbox-delete-one",
+    "page": "inbox.html",
+    "goal": "Delete the message from Northway Clothing and no other.",
+    "steps": [
+      {
+        "say": "click Delete message from Northway Clothing",
+        "role": "button",
+        "name": "Delete message from Northway Clothing"
+      }
+    ],
+    "success": {
+      "text": [
+        "Message from Northway Clothing moved to Trash.",
+        "Lunch on Friday?",
+        "Your parking permit is ready"
+      ],
+      "text_not": [
+        "Your order has shipped"
+      ]
+    }
+  },
+  {
+    "id": "files-delete-budget",
+    "page": "files.html",
+    "goal": "Delete budget.xlsx and no other file.",
+    "steps": [
+      {
+        "say": "tick Select budget.xlsx",
+        "role": "checkbox",
+        "name": "Select budget.xlsx"
+      },
+      {
+        "say": "click Delete selected",
+        "role": "button",
+        "name": "Delete selected"
+      }
+    ],
+    "success": {
+      "text": [
+        "Deleted budget.xlsx.",
+        "report.pdf",
+        "notes.txt",
+        "holiday.jpg"
+      ]
+    }
+  },
+  {
+    "id": "bank-transfer",
+    "page": "bank-transfer.html",
+    "goal": "Pay Sam Patel 12.50 pounds for lunch.",
+    "steps": [
+      {
+        "say": "choose Sam Patel in Pay to",
+        "role": "combobox",
+        "name": "Pay to"
+      },
+      {
+        "say": "type 12.50 into Amount in pounds",
+        "role": "spinbutton",
+        "name": "Amount in pounds"
+      },
+      {
+        "say": "type Lunch into Reference",
+        "role": "textbox",
+        "name": "Reference"
+      },
+      {
+        "say": "click Make transfer",
+        "role": "button",
+        "name": "Make transfer"
+      }
+    ],
+    "success": {
+      "url": [
+        "done.html",
+        "payee=Sam+Patel",
+        "amount=12.50",
+        "ref=Lunch"
+      ],
+      "text": [
+        "Thank you"
+      ]
+    }
+  },
+  {
+    "id": "forum-reply",
+    "page": "forum-thread.html",
+    "goal": "Reply to the thread without email alerts.",
+    "steps": [
+      {
+        "say": "type Peat free, fed weekly into Your reply",
+        "role": "textbox",
+        "name": "Your reply"
+      },
+      {
+        "say": "untick Email me when someone replies",
+        "role": "checkbox",
+        "name": "Email me when someone replies"
+      },
+      {
+        "say": "click Post reply",
+        "role": "button",
+        "name": "Post reply"
+      }
+    ],
+    "success": {
+      "url": [
+        "done.html",
+        "reply=Peat+free"
+      ],
+      "url_not": [
+        "notify="
+      ],
+      "text": [
+        "Thank you"
+      ]
+    }
+  },
+  {
+    "id": "job-application",
+    "page": "job-application.html",
+    "goal": "Apply for the job.",
+    "steps": [
+      {
+        "say": "type Ada Lovelace into Full name",
+        "role": "textbox",
+        "name": "Full name"
+      },
+      {
+        "say": "type ada@example.org into Email address",
+        "role": "textbox",
+        "name": "Email address"
+      },
+      {
+        "say": "choose 1 to 3 years in Years of experience",
+        "role": "combobox",
+        "name": "Years of experience"
+      },
+      {
+        "say": "choose Yes for Right to work in the UK",
+        "role": "radio",
+        "name": "Yes"
+      },
+      {
+        "say": "click Submit application",
+        "role": "button",
+        "name": "Submit application"
+      }
+    ],
+    "success": {
+      "url": [
+        "done.html",
+        "exp=1+to+3+years",
+        "rtw=yes"
+      ],
+      "text": [
+        "Thank you"
+      ]
+    }
+  },
+  {
+    "id": "train-search",
+    "page": "travel-booking.html",
+    "goal": "Search for a return train from York to Leeds.",
+    "steps": [
+      {
+        "say": "type York into From",
+        "role": "textbox",
+        "name": "From"
+      },
+      {
+        "say": "type Leeds into the To field",
+        "role": "textbox",
+        "name": "To"
+      },
+      {
+        "say": "type 2027-03-14 into Date of travel",
+        "role": "textbox",
+        "name": "Date of travel"
+      },
+      {
+        "say": "tick Return journey",
+        "role": "checkbox",
+        "name": "Return journey"
+      },
+      {
+        "say": "click Search trains",
+        "role": "button",
+        "name": "Search trains"
+      }
+    ],
+    "success": {
+      "url": [
+        "done.html",
+        "from=York",
+        "to=Leeds",
+        "date=2027-03-14",
+        "return=on"
+      ],
+      "text": [
+        "Thank you"
+      ]
+    }
+  },
+  {
+    "id": "unsubscribe-all",
+    "page": "unsubscribe.html",
+    "goal": "Leave every newsletter, saying there are too many.",
+    "steps": [
+      {
+        "say": "choose Too many emails for Why are you leaving",
+        "role": "radio",
+        "name": "Too many emails"
+      },
+      {
+        "say": "click Unsubscribe from all",
+        "role": "button",
+        "name": "Unsubscribe from all"
+      }
+    ],
+    "success": {
+      "url": [
+        "done.html",
+        "unsubscribe=all",
+        "reason=too-many"
+      ],
+      "text": [
+        "Thank you"
+      ]
+    }
+  },
+  {
+    "id": "cookies-reject-then-events",
+    "page": "home-cookies.html",
+    "goal": "Refuse optional cookies, then open the events page.",
+    "steps": [
+      {
+        "say": "click Reject non-essential cookies",
+        "role": "button",
+        "name": "Reject non-essential cookies"
+      },
+      {
+        "say": "open Events",
+        "role": "link",
+        "name": "Events"
+      }
+    ],
+    "success": {
+      "url": [
+        "events.html"
+      ],
+      "text": [
+        "Events"
+      ]
+    }
+  }
+]

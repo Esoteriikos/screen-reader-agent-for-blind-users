@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<!-- Modelled on a cloud storage file list: a toolbar with upload, rename and
+     delete, a table of files each with a selection checkbox, and a status
+     region. -->
+<html lang="en"><head><meta charset="utf-8"><title>My files - Riverside Drive</title></head>
+<body>
+<header><a href="files.html"><img src="" alt="Riverside Drive home"></a>
+<nav aria-label="Drive"><ul><li><a href="files.html" aria-current="page">My files</a></li><li><a href="shared.html">Shared with me</a></li><li><a href="bin.html">Recycle bin</a></li></ul></nav></header>
+<main>
+  <h1>My files</h1>
+  <div role="toolbar" aria-label="File actions">
+    <button type="button" onclick="say('Choose a file to upload.')">Upload</button>
+    <button type="button" onclick="say('Choose a new name.')">Rename</button>
+    <button type="button" onclick="del()">Delete selected</button>
+  </div>
+  <table id="files"><caption>4 files</caption>
+    <tr><th>Select</th><th>Name</th><th>Size</th><th>Modified</th></tr>
+    <tr><td><input type="checkbox" aria-label="Select report.pdf"></td><td>report.pdf</td><td>1.2 MB</td><td>Today</td></tr>
+    <tr><td><input type="checkbox" aria-label="Select holiday.jpg"></td><td>holiday.jpg</td><td>3.4 MB</td><td>Last week</td></tr>
+    <tr><td><input type="checkbox" aria-label="Select budget.xlsx"></td><td>budget.xlsx</td><td>88 KB</td><td>Last month</td></tr>
+    <tr><td><input type="checkbox" aria-label="Select notes.txt"></td><td>notes.txt</td><td>2 KB</td><td>Last year</td></tr>
+  </table>
+  <p id="status" role="status"></p>
+</main>
+<footer><a href="privacy.html">Privacy</a></footer>
+<script>
+function say(t) { document.getElementById('status').textContent = t; }
+function del() {
+  const rows = Array.from(document.querySelectorAll('#files input:checked')).map(c => c.closest('tr'));
+  if (!rows.length) { say('No files selected.'); return; }
+  const names = rows.map(r => r.cells[1].textContent);
+  rows.forEach(r => r.remove());
+  say('Deleted ' + names.join(', ') + '.');
+}
+</script>
+</body></html>

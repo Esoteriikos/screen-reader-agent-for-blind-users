@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<!-- Modelled on an online banking payment page: account summary, a payee
+     drop-down, amount and reference fields, and an irreversible transfer
+     button. Nothing real is behind it. -->
+<html lang="en"><head><meta charset="utf-8"><title>Make a payment - Riverside Bank</title></head>
+<body>
+<header><a href="bank.html"><img src="" alt="Riverside Bank home"></a>
+<nav aria-label="Banking"><ul><li><a href="accounts.html">Accounts</a></li><li><a href="bank-transfer.html" aria-current="page">Payments</a></li><li><a href="cards.html">Cards</a></li><li><a href="logout.html">Log out</a></li></ul></nav></header>
+<main>
+  <h1>Make a payment</h1>
+  <p>From Current account, balance £1,240.50.</p>
+  <form aria-label="Payment" action="done.html" method="get">
+    <p><label for="payee">Pay to</label>
+      <select id="payee" name="payee" required><option value="">Choose a payee</option><option>Energy Co</option><option>Riverside Council</option><option>Sam Patel</option></select></p>
+    <p><label for="amount">Amount in pounds</label><input id="amount" name="amount" type="number" min="0.01" step="0.01" required></p>
+    <p><label for="ref">Reference</label><input id="ref" name="ref" maxlength="18" aria-describedby="ref-hint"><span id="ref-hint">Shown on the payee's statement.</span></p>
+    <button type="submit">Make transfer</button>
+  </form>
+  <p><a href="payees.html">Manage payees</a></p>
+</main>
+<footer><a href="privacy.html">Privacy</a> <a href="security.html">Security</a></footer>
+</body></html>
