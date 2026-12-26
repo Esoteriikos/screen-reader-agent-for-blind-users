@@ -1,10 +1,10 @@
 # Runs that need a GPU
 
-These commands fill the rows of the README that are still empty. Run them in this order. Each one writes a JSON file to `results/`, with the commit, software versions and command inside it.
+Run these in order. Steps 2 to 4 each write a JSON file to `results/`, with the commit, software versions and command inside it.
 
 **Machine:** Linux, one NVIDIA GPU with 24 GB of memory (for example an L4, A10G, RTX 3090 or RTX 4090), NVIDIA driver 580 or later, 40 GB of free disk, Python 3.12. Kokoro does not support Python 3.13 yet. No microphone or speakers are needed. The speech models use CUDA 12.8 and current vLLM builds may use CUDA 13. Both come with the Python packages, and that driver runs both.
 
-The run times below are estimates for that machine. They have not been measured. The first run of each model also downloads it.
+The run times below are estimates for that machine. The first run of each model also downloads it.
 
 ## 0. Set up, about 15 minutes
 
@@ -41,7 +41,7 @@ export SRA_MODEL_BASE_URL=http://localhost:8000/v1 SRA_MODEL_NAME=Qwen/Qwen2.5-7
 uv run pytest -m gpu
 ```
 
-Fills no row. It checks that the served model's summary names every control, and that spoken words are heard again. Do not go on if it fails.
+Writes no file. It checks that the served model's summary names every control, and that spoken words are heard again. Do not go on if it fails.
 
 ## 2. The 20 tasks with model summaries, about 10 minutes
 
@@ -49,7 +49,7 @@ Fills no row. It checks that the served model's summary names every control, and
 uv run python scripts/compare_with_readout.py
 ```
 
-Writes `results/tasks-model.json`. Fills the README rows **Agent, model answers** and **Agent, model answers, second wording** in the main table. The second wording matters most here: the rules match words and do not know that a coat is a jacket, which is what a model should add. `controls_not_offered` and `model_failures` in the file belong in the text under the table.
+Writes `results/tasks-model.json`, with both wordings of every goal.
 
 ## 3. Listening time and speech, about 15 minutes
 
@@ -57,7 +57,7 @@ Writes `results/tasks-model.json`. Fills the README rows **Agent, model answers*
 uv run python scripts/measure_voice.py --offline
 ```
 
-Writes `results/voice-rules.json`. Fills the row **Rule-based answers** in the README's speech table.
+Writes `results/voice-rules.json`.
 
 ## 4. The same with the model, about 20 minutes
 
@@ -65,9 +65,8 @@ Writes `results/voice-rules.json`. Fills the row **Rule-based answers** in the R
 uv run python scripts/measure_voice.py
 ```
 
-Writes `results/voice-model.json`. Fills the row **Model answers** in the speech table.
+Writes `results/voice-model.json`.
 
 ## Afterwards
 
-1. Open a pull request with the three files in `results/` and the README rows. Put the GPU's name in the hardware column.
-2. Report the misheard instructions listed in the voice files. The voice is synthetic and clear, so these are a lower bound on what a person would meet.
+Open a pull request with the three files in `results/`, and add their numbers to the results in `README.md` and `docs/writeup.md` with the GPU's name as the hardware.
