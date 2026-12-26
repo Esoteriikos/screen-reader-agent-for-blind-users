@@ -8,6 +8,17 @@ A browser agent that tells you what a web page offers, finds what you ask for, a
 - **Several form fields in one sentence**, read back and confirmed together.
 - **Repairs pages with broken accessibility.** It finds clickable elements that are not marked as controls and works out missing names from the words nearby, which takes it from 2 to 8 of 11 tasks on such pages.
 
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/ui-second-yes.png">
+  <img src="docs/ui-delete-one-message.gif" alt="The agent's page while it deletes one message. On the left are the 20 tasks, in the middle the conversation and the waiting action, on the right the inbox with the Delete button outlined. The agent asks: Press Delete message from Northway Clothing? After a yes it says: It cannot be undone. Yes again? After the second yes it says: Done. Message from Northway Clothing moved to Trash.">
+</picture>
+
+One of the 20 tasks, `inbox-delete-one`, run on a local test page with rule-based answers. A script plays the user. Look at the waiting action: the message is still there after the first yes, and goes only after the second. To open this page:
+
+```
+uv run sra ui --offline
+```
+
 ## Quickstart
 
 Needs Python 3.12 or later and [uv](https://docs.astral.sh/uv/).
@@ -40,6 +51,8 @@ Agent: This sends the form, 4 of 5 fields filled. It cannot be undone. Yes again
 You: yes
 Agent: Done. Done. Thank you. Your submission was received. 1 link and 13 words.
 ```
+
+To watch the agent instead, run `uv run sra ui --offline` and open the address it prints. The page shows the web page in use with the control the agent is talking about outlined, captions of the conversation, the accessibility tree entries behind each answer, the waiting action with its confirmations, and running counts of words and inputs. Step through any of the 20 tasks, or open a local test page and type to the agent yourself.
 
 Any URL works in place of the file. Say "read page" for a full summary, "what changed" for news, or "help". `sra read PAGE` prints the whole accessibility tree, and `sra tasks --offline` runs the 20 tasks.
 
@@ -103,6 +116,8 @@ The hard problem is saying little without leaving out the one control the user n
 - A name worked out from nearby words is always spoken as "possibly", and such a button needs two confirmations.
 - The model never chooses an action, so text on a page cannot make the agent do anything.
 - Passwords are never spoken or sent to the model.
+
+**The page that shows it follows the same rules.** `sra ui` can only send words to the agent, so its "Yes" passes the same gate, and a key held down counts as one yes. It is built for the keyboard and for screen readers: each new caption is announced once and politely, the focus stays where it is, and reduced motion is respected. CI runs a whole task by keyboard and checks the page with [axe-core](https://github.com/dequelabs/axe-core).
 
 **Choices rejected.** Reading raw HTML, because it is not what a screen reader exposes. Playwright's own accessibility snapshot, because it lacks form membership, group questions and drop-down options. Letting the model pick actions, because page text could then steer them. Reading every change on a live page, because a clock would talk over the user.
 
