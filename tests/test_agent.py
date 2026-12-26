@@ -7,18 +7,20 @@ from dataclasses import replace
 import pytest
 
 from doubles import CannedSummariser, RecordingBrowser
-from sra.agent import Agent
+from sra.agent import Agent, Options
+
+DEFAULT = Options()
 
 
-def make(tree):
+def make(tree, options=DEFAULT):
     browser = RecordingBrowser(tree)
-    agent = Agent(browser, CannedSummariser({tree.title: "Canned summary."}))
+    agent = Agent(browser, CannedSummariser({tree.title: "Canned summary."}), options)
     agent.open(tree.url)
     return browser, agent
 
 
 def test_open_speaks_summary(tree) -> None:
-    browser, agent = make(tree)
+    browser, agent = make(tree, Options(goal_first=False))
     assert agent.events[-1].text == "Canned summary."
     assert browser.actions == [("goto", tree.url)]
 
@@ -168,3 +170,27 @@ def test_choosing_by_number_still_needs_a_yes(tree) -> None:
     assert browser.actions == [("goto", tree.url)]
     agent.handle("yes")
     assert browser.actions[-1] == ("click", "e99")
+
+
+def test_arrival_is_short_and_asks_for_the_goal(tree) -> None:
+    _, agent = make(tree)
+    said = agent.events[-1].text
+    assert said.startswith("Contact us - Riverside Council.")
+    assert said.endswith("What do you want to do?")
+    assert "1 form, 8 links" in said
+
+
+def test_a_goal_is_answered_without_touching_the_page(tree) -> None:
+    browser, agent = make(tree)
+    said = agent.handle("I have to send you a message")
+    assert "Full name, required" in said and "button Send message" in said
+    assert "Not mentioned: 1 field, 1 button and 8 links." in said
+    assert agent.pending is None
+    assert browser.actions == [("goto", tree.url)]
+    assert "Canned summary." in agent.handle("read page")
+
+
+def test_a_named_control_with_a_wrong_value_is_not_taken_as_a_goal(tree) -> None:
+    _, agent = make(tree)
+    assert "has no option 'Purple'" in agent.handle("choose Purple in Topic")
+    assert "cannot find a text field" in agent.handle("type Ada into Nickname")

@@ -11,6 +11,7 @@ import pytest
 
 from doubles import RecordingBrowser
 from sra.agent import Agent
+from sra.goal import NOTHING
 from sra.model import ModelSummariser, check
 from sra.summarise import SummaryError
 
@@ -80,10 +81,31 @@ def test_failed_model_is_announced_and_rules_take_over(tree, endpoint) -> None:
     url, _, reply = endpoint
     reply["status"] = 500
     agent = Agent(RecordingBrowser(tree), ModelSummariser(url, "m", ""))
-    said = agent.open(tree.url)
+    agent.open(tree.url)
+    said = agent.handle("I have to send you a message")
     assert said.startswith("The summary model did not answer")
     assert "Send message" in said
     assert agent.model_failures == 1
+
+
+def test_goal_answer_is_worded_from_the_tree_not_by_the_model(tree, endpoint) -> None:
+    url, seen, reply = endpoint
+    reply["content"] = "e20, e500, e26 because of the Pay now button"
+    said = ModelSummariser(url, "m", "").answer(tree, "I want to complain")
+    assert "I want to complain" in seen[0]["messages"][1]["content"]
+    # e20 is one field of the form, so the whole form is described
+    assert "Your message, required" in said and "Email address, required" in said
+    assert "Link Privacy." in said
+    assert "Pay now" not in said
+
+
+def test_goal_answer_none_and_nonsense(tree, endpoint) -> None:
+    url, _, reply = endpoint
+    reply["content"] = "none"
+    assert ModelSummariser(url, "m", "").answer(tree, "Fly to the moon") == NOTHING
+    reply["content"] = "I would be happy to help!"
+    with pytest.raises(SummaryError):
+        ModelSummariser(url, "m", "").answer(tree, "Fly to the moon")
 
 
 def test_missing_settings_say_what_to_do(monkeypatch) -> None:

@@ -9,34 +9,10 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
+from sra.goal import COMMON
 from sra.tree import Node, Tree
 
-STOP_WORDS = frozenset(
-    {
-        "the",
-        "a",
-        "an",
-        "to",
-        "on",
-        "in",
-        "into",
-        "for",
-        "of",
-        "button",
-        "link",
-        "field",
-        "box",
-        "checkbox",
-        "please",
-        "and",
-        "with",
-        "my",
-        "me",
-        "it",
-        "that",
-        "this",
-    }
-)
+STOP_WORDS = frozenset({"button", "link", "field", "box", "checkbox"})
 
 
 @dataclass(frozen=True)
@@ -105,6 +81,7 @@ class Proposal:
     action: Action | None
     message: str
     choices: list[Action] = field(default_factory=list)
+    wish: bool = False  # names no control here, so it may be what the user wants to achieve
 
 
 def _role_word(n: Node) -> str:
@@ -121,7 +98,9 @@ def _role_word(n: Node) -> str:
 
 
 def _tokens(s: str) -> list[str]:
-    return [t for t in re.findall(r"[a-z0-9]+", s.lower()) if t not in STOP_WORDS]
+    said = re.findall(r"[a-z0-9]+", s.lower())
+    # "about" should find the link "About", but not when it is one word of a sentence.
+    return [t for t in said if t not in COMMON and t not in STOP_WORDS] or said
 
 
 def score(query: str, node: Node | str) -> float:
@@ -250,6 +229,7 @@ def propose(tree: Tree, instruction: str) -> Proposal:
             None,
             "I did not understand that as an action. Say for example "
             "'click Send message' or 'type Ada into Full name'.",
+            wish=True,
         )
     kind, target, text = parsed
     if kind == "search":
@@ -259,7 +239,7 @@ def propose(tree: Tree, instruction: str) -> Proposal:
             if n.role == "searchbox" or (n.role == "textbox" and "search" in n.name.lower())
         ]
         if not boxes:
-            return Proposal(None, "There is no search field on this page.")
+            return Proposal(None, "There is no search field on this page.", wish=True)
         return _resolve("fill", boxes[0], text)
     if kind == "press" and not target:
         return Proposal(None, f"Say which control to press {text} in.")
@@ -282,7 +262,8 @@ def propose(tree: Tree, instruction: str) -> Proposal:
             "check": "checkbox",
             "uncheck": "checkbox",
         }.get(kind, "control")
-        return Proposal(None, f"I cannot find a {what} called '{target}' on this page.")
+        missing = f"I cannot find a {what} called '{target}' on this page."
+        return Proposal(None, missing, wish=kind != "fill")
     # Links with one name and one destination are the same choice.
     distinct = list({(n.name, n.href or n.ref): n for n in reversed(found)}.values())[::-1]
     if len(distinct) > 1:

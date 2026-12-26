@@ -2,8 +2,9 @@
 
 The driver plays a user who knows the goal and the name of each control. If a
 control has not been named since the page loaded, the driver first asks for the
-matching list, as a user would have to. It says yes only to a proposal for the
-control the task expects, so a wrong proposal fails the task.
+matching list, as a user would have to. When the agent asks for the goal, the
+driver says it in one of the task's two wordings. It says yes only to a
+proposal for the control the task expects, so a wrong proposal fails the task.
 """
 
 from __future__ import annotations
@@ -14,12 +15,14 @@ import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
-from sra.agent import Agent
+from sra.agent import Agent, Options
 from sra.browser import Browser
+from sra.goal import NOTHING
 from sra.summarise import Summariser
 from sra.tree import Node, Tree
 
 MAX_CONFIRMATIONS = 3
+DEFAULT = Options()
 
 
 @dataclass(frozen=True)
@@ -53,7 +56,7 @@ class Act:
 
     tree: Tree
     ref: str
-    in_summary: bool
+    offered: bool  # named before the user had to ask for a list
     new_page: bool
 
 
@@ -63,7 +66,7 @@ class TaskResult:
     failures: list[str] = field(default_factory=list)
     acts: list[Act] = field(default_factory=list)
     words: int = 0
-    summary_words: int = 0  # the part of words spent on the first summary
+    summary_words: int = 0  # the part of words spent on arriving at the first page
     inputs: int = 0
     model_failures: int = 0
     final: Tree | None = None
@@ -73,8 +76,8 @@ class TaskResult:
         return not self.failures
 
     @property
-    def not_in_summary(self) -> list[str]:
-        return [n.name for a in self.acts if not a.in_summary and (n := a.tree.find(a.ref))]
+    def not_offered(self) -> list[str]:
+        return [n.name for a in self.acts if not a.offered and (n := a.tree.find(a.ref))]
 
 
 def load_tasks(path: str | pathlib.Path) -> list[Task]:
@@ -106,9 +109,11 @@ def run_task(
     browser: Browser,
     summariser: Summariser,
     log: Callable[[str], None] | None = None,
+    options: Options = DEFAULT,
+    other_words: bool = False,
 ) -> TaskResult:
     result = TaskResult(task)
-    agent = Agent(browser, summariser)
+    agent = Agent(browser, summariser, options)
 
     def tell(words: str) -> str:
         result.inputs += 1
@@ -123,6 +128,11 @@ def run_task(
         log(f"Agent: {summary}")
     result.summary_words = len(summary.split())
     heard, new_page = summary, True
+    if options.goal_first:
+        reply = tell(task.other_goal if other_words else task.goal)
+        if reply.startswith(NOTHING):
+            reply += " " + tell("read page")
+        heard += " " + reply
     for step in task.steps:
         tree = agent.tree
         assert tree is not None
@@ -130,10 +140,11 @@ def run_task(
         if node is None:
             result.failures.append(f"no {step.role} called {step.name!r} on the page")
             break
-        in_summary = names(heard, node)
-        if not in_summary:
+        offered = names(heard, node)
+        if not offered:
             heard += " " + tell(_list_command(step.role))
-        reply = tell(step.say)
+        if agent.pending is None or agent.pending.ref != node.ref:
+            reply = tell(step.say)
         if agent.pending is None or agent.pending.ref != node.ref:
             result.failures.append(f"{step.say!r} did not propose {step.name!r}: {reply}")
             break
@@ -141,7 +152,7 @@ def run_task(
             if agent.pending is None:
                 break
             reply = tell("yes")
-        result.acts.append(Act(tree, node.ref, in_summary, new_page))
+        result.acts.append(Act(tree, node.ref, offered, new_page))
         if agent.pending is not None or not reply.startswith("Done"):
             result.failures.append(f"{step.say!r} was not carried out: {reply}")
             break

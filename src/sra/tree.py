@@ -50,6 +50,7 @@ FIELD_ROLES = frozenset(
         "upload",
     }
 )
+TEXT_ROLES = ("paragraph", "listitem", "cell", "columnheader", "rowheader", "text")
 # Words in a control's name that mean the action is hard or impossible to undo.
 IRREVERSIBLE_WORDS = (
     "submit|pay|buy|purchase|order|checkout|check out|delete|remove|send|confirm|transfer|book"

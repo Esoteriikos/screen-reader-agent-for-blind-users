@@ -126,7 +126,7 @@ def main() -> int:
                     },
                     "agent_first_summary_words": r.summary_words,
                     "controls_needed": len(r.acts),
-                    "controls_not_in_summary": r.not_in_summary,
+                    "controls_not_offered": r.not_offered,
                     "model_failures": r.model_failures,
                 }
             else:
@@ -138,7 +138,7 @@ def main() -> int:
         "tasks": len(rows),
         "completed": len(done),
         "controls_needed": sum(r["controls_needed"] for r in done),
-        "controls_not_in_summary": sum(len(r["controls_not_in_summary"]) for r in done),
+        "controls_not_offered": sum(len(r["controls_not_offered"]) for r in done),
         "words": {m: sum(r["words"][m] for r in done) for m in methods},
         "agent_first_summary_words": sum(r["agent_first_summary_words"] for r in done),
         "inputs": {m: sum(r["inputs"][m] for r in done) for m in methods},

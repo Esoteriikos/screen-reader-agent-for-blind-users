@@ -7,13 +7,11 @@ counted so the user can ask for it. ``model.py`` holds the model-written one.
 
 from __future__ import annotations
 
-import re
 from dataclasses import dataclass, replace
 from typing import Protocol
 
-from sra.tree import Node, Tree
-
-TEXT_ROLES = ("paragraph", "listitem", "cell", "columnheader", "rowheader", "text")
+from sra import goal
+from sra.tree import TEXT_ROLES, Node, Tree
 
 SHORT_TEXT = 12  # announcing shorter text would take as long as reading it
 
@@ -23,7 +21,11 @@ class SummaryError(RuntimeError):
 
 
 class Summariser(Protocol):
-    def summarise(self, tree: Tree) -> str: ...
+    def summarise(self, tree: Tree) -> str:
+        """The whole page."""
+
+    def answer(self, tree: Tree, wish: str) -> str:
+        """Only what the user's wish needs."""
 
 
 def _join(items: list[str]) -> str:
@@ -105,7 +107,10 @@ class RuleSummariser:
             lines.append(f"{len(words)} words of text. Say 'read text' to hear them.")
         elif words:
             lines.append(f"Text: {' '.join(words)}.")
-        return re.sub(r"([.?!])\.(?=\s|$)", r"\1", " ".join(line for line in lines if line))
+        return goal.tidy(" ".join(line for line in lines if line))
+
+    def answer(self, tree: Tree, wish: str) -> str:
+        return goal.answer(tree, goal.relevant(tree, wish))
 
     def _title_line(self, tree: Tree) -> str:
         landmarks = [n for n in tree.landmarks() if n.role not in {"form", "search"}]

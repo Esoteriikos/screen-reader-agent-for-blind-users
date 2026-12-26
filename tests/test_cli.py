@@ -47,7 +47,7 @@ def test_open_holds_a_conversation(shared_browser, capsys) -> None:
     words = ["open How do I reset my password?", "yes", "quit", "never reached"]
     assert main(["open", page, "--offline", *(a for w in words for a in ("--say", w))]) == 0
     out = capsys.readouterr().out
-    assert "Agent: Page: Help and FAQs" in out
+    assert "Agent: Help and FAQs" in out
     assert "follow the emailed link" in out
     assert "never reached" not in out
 

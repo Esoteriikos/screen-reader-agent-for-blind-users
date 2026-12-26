@@ -72,3 +72,6 @@ class CannedSummariser:
 
     def summarise(self, tree: Tree) -> str:
         return self.by_title.get(tree.title) or RuleSummariser().summarise(tree)
+
+    def answer(self, tree: Tree, wish: str) -> str:
+        return RuleSummariser().answer(tree, wish)
