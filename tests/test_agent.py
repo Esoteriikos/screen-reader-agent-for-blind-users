@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+
+import pytest
+
 from doubles import CannedSummariser, RecordingBrowser
 from sra.agent import Agent
 
@@ -43,7 +47,7 @@ def test_no_cancels(tree) -> None:
     reply = agent.handle("no")
     assert "Cancelled" in reply
     assert browser.actions == [("goto", tree.url)]
-    assert agent.handle("yes") != "Done."  # nothing pending to confirm
+    assert agent.handle("yes") == "Nothing is waiting for a yes."
     assert browser.actions == [("goto", tree.url)]
 
 
@@ -112,3 +116,55 @@ def test_list_and_read_commands(tree) -> None:
     assert "Other ways to reach us" in agent.handle("list headings")
     assert "Full name" in agent.handle("list fields")
     assert "heading level 1" in agent.handle("read everything")
+
+
+@pytest.mark.parametrize(
+    "words",
+    ["ok, don't", "go to Services", "yes but change my name first", "yesterday", "sure, why?"],
+)
+def test_only_a_plain_yes_confirms(tree, words) -> None:
+    browser, agent = make(tree)
+    agent.handle("click Parking")
+    agent.handle(words)
+    assert browser.actions == [("goto", tree.url)]
+
+
+@pytest.mark.parametrize("words", ["Yes.", "yes please", "OK", "go ahead", "Yes, do it!"])
+def test_plain_yes_variants_confirm(tree, words) -> None:
+    browser, agent = make(tree)
+    agent.handle("click Parking")
+    agent.handle(words)
+    assert browser.actions[-1] == ("click", "e7")
+
+
+def test_yes_is_refused_when_the_page_changed(tree) -> None:
+    browser, agent = make(tree)
+    agent.handle("click Parking")
+    browser.tree = replace(
+        tree, nodes=[replace(n, name="Delete all") if n.ref == "e7" else n for n in tree.nodes]
+    )
+    assert "page changed" in agent.handle("yes")
+    assert browser.actions == [("goto", tree.url)]
+
+
+def test_consequence_is_repeated_when_the_form_changed(tree) -> None:
+    browser, agent = make(tree)
+    agent.handle("click Send message")
+    first = agent.handle("yes")
+    browser.fill("e17", "Ada")
+    done_before = list(browser.actions)
+    second = agent.handle("yes")
+    assert second != first and "Say yes again" in second
+    assert browser.actions == done_before
+    agent.handle("yes")
+    assert browser.actions[-1] == ("click", "e22")
+
+
+def test_choosing_by_number_still_needs_a_yes(tree) -> None:
+    tree.nodes.append(replace(tree.nodes[6], ref="e99", href="other.html"))
+    browser, agent = make(tree)
+    assert "Say the number" in agent.handle("click Parking")
+    assert "I propose" in agent.handle("the second one")
+    assert browser.actions == [("goto", tree.url)]
+    agent.handle("yes")
+    assert browser.actions[-1] == ("click", "e99")

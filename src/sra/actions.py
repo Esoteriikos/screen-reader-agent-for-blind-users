@@ -48,7 +48,18 @@ class Action:
 
     @property
     def irreversible(self) -> bool:
-        return self.kind in {"click", "press"} and self.node.irreversible
+        if self.kind == "press":
+            # Enter in a form field submits the form, whatever the field is called.
+            n = self.node
+            submits = self.text == "Enter" and n.is_field and "multi line" not in n.states
+            searching = (n.landmark or "").startswith("search")
+            return n.irreversible or (submits and bool(n.form) and not searching)
+        return self.kind == "click" and self.node.irreversible
+
+    @property
+    def spoken_text(self) -> str:
+        """The typed text as it may be said aloud. Passwords never are."""
+        return "the password you gave" if self.node.input_type == "password" else f"'{self.text}'"
 
     def describe(self) -> str:
         n = self.node
@@ -56,7 +67,7 @@ class Action:
         if self.kind == "click":
             return f"Click {label}"
         if self.kind == "fill":
-            return f"Type '{self.text}' into {label}"
+            return f"Type {self.spoken_text} into {label}"
         if self.kind == "check":
             return f"Check {label}"
         if self.kind == "uncheck":
@@ -73,7 +84,9 @@ class Action:
         if n.form:
             fields = [m for m in tree.nodes if m.form == n.form and m.is_field]
             filled = [m for m in fields if m.value or "checked" in m.states]
-            empty_required = [m for m in fields if m.required and not m.value]
+            empty_required = [
+                m for m in fields if m.required and not m.value and "checked" not in m.states
+            ]
             s = f"This submits the form with {len(fields)} fields"
             if filled:
                 s += f", {len(filled)} filled in"
@@ -89,7 +102,7 @@ class Action:
 class Proposal:
     action: Action | None
     message: str
-    candidates: list[Node] = field(default_factory=list)
+    choices: list[Action] = field(default_factory=list)
 
 
 def _role_word(n: Node) -> str:
@@ -152,13 +165,6 @@ _TARGET = r"(?:the\s+)?(?P<target>.+?)"
 _TEXT = r"['\"]?(?P<text>.+?)['\"]?"
 _PATTERNS: list[tuple[re.Pattern[str], str]] = [
     (
-        re.compile(
-            r"^(?:type|enter|write|put|fill(?: in)?)\s+" + _TEXT + r"\s+"
-            r"(?:in|into|in the|into the|to|for)\s+" + _TARGET + r"(?:\s+(?:field|box))?$"
-        ),
-        "fill",
-    ),
-    (
         re.compile(r"^(?:fill(?: in)?|set)\s+" + _TARGET + r"\s+(?:with|to|as)\s+" + _TEXT + "$"),
         "fill",
     ),
@@ -188,9 +194,32 @@ _PATTERNS: list[tuple[re.Pattern[str], str]] = [
 ]
 
 
+_TYPE = re.compile(r"^(?:type|enter|write|put)\s+(?P<rest>.+)$", re.I | re.S)
+
+
+def _parse_typing(s: str) -> tuple[str, str, str] | None:
+    """Split "type X into Y" on the last separator, so X may contain "in" or "to"."""
+    m = _TYPE.match(s)
+    if not m:
+        return None
+    rest = m.group("rest")
+    for sep in ("into", "in", "to", "for"):
+        parts = re.split(rf"\s+{sep}\s+(?:the\s+)?", rest, flags=re.I)
+        if len(parts) > 1:
+            target = parts[-1]
+            cut = re.search(rf"\s+{sep}\s+(?:the\s+)?{re.escape(target)}$", rest, re.I)
+            text = rest[: cut.start()] if cut else parts[0]
+            target = re.sub(r"\s+(?:field|box)$", "", target.lower())
+            return "fill", target.strip(" '\""), text.strip().strip("'\"")
+    return None
+
+
 def parse(instruction: str) -> tuple[str, str, str] | None:
     """Return (kind, target, text) or None when the words do not name an action."""
     s = instruction.strip().rstrip(".!").strip()
+    typing = _parse_typing(s)
+    if typing:
+        return typing
     low = s.lower()
     for pat, kind in _PATTERNS:
         m = pat.match(low)
@@ -221,33 +250,20 @@ def propose(tree: Tree, instruction: str) -> Proposal:
         boxes = [
             n
             for n in tree.interactive()
-            if n.role == "searchbox" or (n.role == "textbox" and "search" in (n.name or "").lower())
+            if n.role == "searchbox" or (n.role == "textbox" and "search" in n.name.lower())
         ]
         if not boxes:
             return Proposal(None, "There is no search field on this page.")
-        return Proposal(
-            Action("fill", boxes[0].ref, boxes[0], text),
-            f"I propose: {Action('fill', boxes[0].ref, boxes[0], text).describe()}. "
-            "Yes to continue?",
-        )
+        return _resolve("fill", boxes[0], text)
     if kind == "press" and not target:
-        focused = [n for n in tree.interactive() if n.is_field]
-        if not focused:
-            return Proposal(None, "Say which field to press the key in.")
-        node = focused[0]
-        action = Action("press", node.ref, node, text.capitalize())
-        return Proposal(action, f"I propose: {action.describe()}. Yes to continue?")
+        return Proposal(None, f"Say which control to press {text} in.")
     roles = {
         "fill": TEXT_ROLES,
         "select": SELECT_ROLES,
         "check": CHECK_ROLES,
         "uncheck": CHECK_ROLES,
-        "click": None,
-        "press": None,
-    }[kind]
+    }.get(kind)
     found = match(tree, target, roles)
-    if not found and kind == "click":
-        found = match(tree, target, None)
     if not found:
         what = {
             "fill": "text field",
@@ -256,26 +272,46 @@ def propose(tree: Tree, instruction: str) -> Proposal:
             "uncheck": "checkbox",
         }.get(kind, "control")
         return Proposal(None, f"I cannot find a {what} called '{target}' on this page.")
-    if len(found) > 1 and len({n.name for n in found}) > 1:
-        names = ", ".join(f"'{n.name}' ({_role_word(n)})" for n in found[:4])
-        return Proposal(None, f"Several controls match '{target}': {names}. Which one?", found)
-    node = found[0]
-    if kind == "click" and node.role in CHECK_ROLES:
+    # Links with one name and one destination are the same choice.
+    distinct = list({(n.name, n.href or n.ref): n for n in reversed(found)}.values())[::-1]
+    if len(distinct) > 1:
+        return _ask_which(target, kind, distinct[:4], text)
+    return _resolve(kind, distinct[0], text)
+
+
+def _ask_which(target: str, kind: str, nodes: list[Node], text: str) -> Proposal:
+    resolved = [(n, _resolve(kind, n, text).action) for n in nodes]
+    options = [(n, a) for n, a in resolved if a is not None]
+    spoken = "; ".join(
+        f"{i}, {_role_word(n)} '{n.name}'" + (f" in {n.landmark}" if n.landmark else "")
+        for i, (n, _) in enumerate(options, 1)
+    )
+    message = f"Several controls match '{target}': {spoken}. Say the number."
+    return Proposal(None, message, [a for _, a in options])
+
+
+def _resolve(kind: str, node: Node, text: str) -> Proposal:
+    """The final action for one chosen node."""
+    if kind == "click" and node.role == "radio":
+        kind = "check"
+    elif kind == "click" and node.role in CHECK_ROLES:
         kind = "uncheck" if "checked" in node.states else "check"
-    if kind == "select" and node.options and text:
-        opts = [o for o in node.options if o.lower() == text.lower()] or [
-            o for o in node.options if text.lower() in o.lower()
-        ]
-        if not opts:
-            return Proposal(
-                None,
-                f"'{node.name}' has no option '{text}'. Options are: "
-                + ", ".join(node.options)
-                + ".",
-            )
-        text = opts[0]
+    if kind == "uncheck" and node.role == "radio":
+        return Proposal(None, "A radio button is cleared by choosing another option.")
+    if kind == "select" and node.options:
+        exact = [o for o in node.options if o.lower() == text.lower()]
+        partial = [o for o in node.options if text.lower() in o.lower()]
+        chosen = exact or partial
+        if len(chosen) != 1:
+            why = "has no option" if not chosen else "has several options matching"
+            names = ", ".join(chosen or node.options)
+            return Proposal(None, f"'{node.name}' {why} '{text}'. Options are: {names}.")
+        text = chosen[0]
     if kind == "press":
-        text = text.capitalize()
+        text = "Enter" if text.lower() == "return" else text.capitalize()
     action = Action(kind, node.ref, node, text)
-    msg = f"I propose: {action.describe()}. Yes to continue?"
-    return Proposal(action, msg)
+    return propose_action(action)
+
+
+def propose_action(action: Action) -> Proposal:
+    return Proposal(action, f"I propose: {action.describe()}. Yes to continue?")

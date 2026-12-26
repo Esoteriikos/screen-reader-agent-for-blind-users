@@ -1,4 +1,5 @@
 from sra.actions import parse, propose
+from sra.tree import Node, Tree
 
 
 def test_parse_click_variants() -> None:
@@ -78,9 +79,49 @@ def test_search_shortcut(tree) -> None:
     assert p.action.text == "bin collection days"
 
 
-def test_irreversible_words() -> None:
-    from sra.tree import Node
+def test_typed_text_may_contain_separator_words() -> None:
+    assert parse("type Meet me in London into Your message") == (
+        "fill",
+        "your message",
+        "Meet me in London",
+    )
+    assert parse("type To Sam in the Subject field") == ("fill", "subject", "To Sam")
 
+
+def test_same_name_twice_is_never_picked_silently() -> None:
+    nodes = [
+        Node("a", "button", "Submit", landmark="form Billing"),
+        Node("b", "button", "Submit", landmark="form Reviews"),
+    ]
+    p = propose(Tree("u", "t", nodes), "click Submit")
+    assert p.action is None
+    assert [a.ref for a in p.choices] == ["a", "b"]
+    assert "form Billing" in p.message and "form Reviews" in p.message
+
+
+def test_repeated_link_to_one_place_is_one_choice() -> None:
+    nodes = [Node(r, "link", "Heatwave", "a", href="s6.html") for r in ("a", "b")]
+    p = propose(Tree("u", "t", nodes), "open Heatwave")
+    assert p.action is not None and p.action.ref == "a"
+
+
+def test_enter_in_a_form_field_is_irreversible(tree) -> None:
+    pressed = propose(tree, "press enter in Full name").action
+    assert pressed is not None and pressed.irreversible
+    search = propose(tree, "press enter in Search the site").action
+    assert search is not None and not search.irreversible
+
+
+def test_password_is_not_spoken() -> None:
+    node = Node("p", "textbox", "Password", "input", input_type="password")
+    p = propose(Tree("u", "t", [node]), "type hunter2 into Password")
+    assert p.action is not None and p.action.text == "hunter2"
+    assert "hunter2" not in p.message
+
+
+def test_irreversible_words() -> None:
+    assert not Node("x", "link", "Unions reach pay deal", "a").irreversible
+    assert not Node("x", "button", "Search", input_type="submit", landmark="search").irreversible
     assert Node("x", "button", "Delete account").irreversible
     assert Node("x", "button", "Pay £20").irreversible
     assert Node("x", "link", "Send", "a").irreversible

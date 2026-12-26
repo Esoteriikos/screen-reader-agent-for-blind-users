@@ -11,17 +11,23 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
-from sra.actions import Action, propose
-from sra.browser import Browser
+from sra.actions import Action, propose, propose_action
+from sra.browser import Browser, BrowserError
 from sra.summarise import RuleSummariser, Summariser, tree_as_text
 from sra.tree import Tree
 
+# A yes must be the whole utterance. "ok, don't" and "go to Parking" are not a yes.
 YES = re.compile(
-    r"^\s*(yes|y|yeah|yep|yup|ok|okay|sure|go ahead|do it|confirm|confirmed|proceed"
-    r"|go)\b[\w\s,'-]*$",
-    re.I,
+    r"(?:yes|y|yeah|yep|yup|ok|okay|sure|confirm|go ahead|do it|proceed)"
+    r"(?:[ ,]+(?:please|go ahead|do it|confirm))?"
 )
-NO = re.compile(r"^\s*(no|n|nope|stop|cancel|don't|do not|never mind|nevermind|abort|wait)\b", re.I)
+NO = re.compile(r"(?:no|n|nope|stop|cancel|don't|do not|never mind|nevermind|abort|wait)\b.*")
+ORDINALS = {
+    "1": 0, "one": 0, "first": 0,
+    "2": 1, "two": 1, "second": 1,
+    "3": 2, "three": 2, "third": 2,
+    "4": 3, "four": 3, "fourth": 3,
+}  # fmt: skip
 
 
 @dataclass
@@ -37,7 +43,8 @@ class Agent:
     events: list[Event] = field(default_factory=list)
     tree: Tree | None = None
     pending: Action | None = None
-    confirmations: int = 0
+    choices: list[Action] = field(default_factory=list)
+    warned: str | None = None  # the consequence already spoken for the pending action
 
     # ----- speaking and listening -----
 
@@ -73,16 +80,31 @@ class Agent:
         text = utterance.strip()
         if not text:
             return self.say("I did not hear anything.")
-        if self.pending is not None:
-            if YES.match(text):
-                return self._confirm()
-            if NO.match(text):
-                self.pending, self.confirmations = None, 0
-                return self.say("Cancelled. Nothing was done.")
-            self.pending, self.confirmations = None, 0
-            prefix = "Dropped the earlier proposal. "
-            return self.say(prefix + self._respond(text))
-        return self.say(self._respond(text))
+        words = text.lower().strip(" .!?")
+        choices, self.choices = self.choices, []
+        if self.pending is None:
+            chosen = self._chosen(words, choices)
+            if chosen is not None:
+                self.pending = chosen
+                return self.say(propose_action(chosen).message)
+            if YES.fullmatch(words):
+                return self.say("Nothing is waiting for a yes.")
+            return self.say(self._respond(text))
+        if YES.fullmatch(words):
+            return self._confirm()
+        self._drop()
+        if NO.fullmatch(words):
+            return self.say("Cancelled. Nothing was done.")
+        return self.say("Dropped the earlier proposal. " + self._respond(text))
+
+    @staticmethod
+    def _chosen(words: str, choices: list[Action]) -> Action | None:
+        m = re.fullmatch(r"(?:the |number |option )*(\w+)(?: one)?", words)
+        index = ORDINALS.get(m.group(1), -1) if m else -1
+        return choices[index] if 0 <= index < len(choices) else None
+
+    def _drop(self) -> None:
+        self.pending, self.warned = None, None
 
     def _respond(self, text: str) -> str:
         low = text.lower().rstrip(".!?")
@@ -125,10 +147,7 @@ class Agent:
         if low in {"read everything", "read all", "read the whole page"}:
             return tree_as_text(tree).replace("\n", ". ")
         proposal = propose(tree, text)
-        if proposal.action is None:
-            return proposal.message
-        self.pending = proposal.action
-        self.confirmations = 0
+        self.pending, self.choices = proposal.action, proposal.choices
         return proposal.message
 
     def _list(self, tree: Tree, roles: tuple[str, ...], word: str) -> str:
@@ -143,12 +162,24 @@ class Agent:
     def _confirm(self) -> str:
         action = self.pending
         assert action is not None
-        tree = self.tree or self.refresh()
-        if action.irreversible and self.confirmations == 0:
-            self.confirmations = 1
-            return self.say(f"{action.consequence(tree)} Say yes again to go ahead, or no to stop.")
-        self.pending, self.confirmations = None, 0
-        return self.say(self._execute(action))
+        old_url = self.tree.url if self.tree else ""
+        tree = self.refresh()
+        now = tree.find(action.ref)
+        same = now and (now.role, now.name) == (action.node.role, action.node.name)
+        if tree.url != old_url or not same or now.disabled:
+            self._drop()
+            return self.say("The page changed since I asked. Nothing was done. Say it again.")
+        if action.irreversible:
+            consequence = action.consequence(tree)
+            if consequence != self.warned:
+                self.warned = consequence
+                return self.say(f"{consequence} Say yes again to go ahead, or no to stop.")
+        self._drop()
+        try:
+            return self.say(self._execute(action))
+        except BrowserError as exc:
+            self.refresh()
+            return self.say(f"That did not work: {exc}. Check the page before trying again.")
 
     def _execute(self, action: Action) -> str:
         before = self.tree or self.refresh()
@@ -167,7 +198,7 @@ class Agent:
             b.press(action.ref, action.text)
         else:  # pragma: no cover - parse() never yields other kinds
             raise ValueError(action.kind)
-        self.events.append(Event("action", f"{action.kind} {action.ref} {action.text}".strip()))
+        self.events.append(Event("action", action.describe()))
         after = self.refresh()
         return self._report(action, before, after)
 
@@ -176,7 +207,7 @@ class Agent:
             self.events.append(Event("page", after.url))
             return "Done. " + self.summariser.summarise(after)
         if action.kind == "fill":
-            return f"Done. Typed '{action.text}' into {action.node.name}."
+            return f"Done. Typed {action.spoken_text} into {action.node.name}."
         if action.kind == "select":
             return f"Done. {action.node.name} is now {action.text}."
         if action.kind in {"check", "uncheck"}:
