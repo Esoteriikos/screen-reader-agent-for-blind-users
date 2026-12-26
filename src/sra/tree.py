@@ -8,6 +8,7 @@ This is what a screen reader reads; it is not the DOM.
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import asdict, dataclass, field
 from typing import Any
 
@@ -51,29 +52,10 @@ FIELD_ROLES = frozenset(
 )
 # Words in a control's name that mean the action is hard or impossible to undo.
 IRREVERSIBLE_WORDS = (
-    "submit",
-    "pay",
-    "buy",
-    "purchase",
-    "order",
-    "checkout",
-    "check out",
-    "delete",
-    "remove",
-    "send",
-    "confirm",
-    "transfer",
-    "book",
-    "unsubscribe",
-    "cancel subscription",
-    "sign up",
-    "register",
-    "apply",
-    "post",
-    "publish",
-    "save changes",
-    "place",
+    "submit|pay|buy|purchase|order|checkout|check out|delete|remove|send|confirm|transfer|book"
+    "|unsubscribe|cancel subscription|sign up|register|apply|post|publish|save|erase|discard"
 )
+_IRREVERSIBLE = re.compile(rf"\b(?:{IRREVERSIBLE_WORDS})\b", re.I)
 
 
 @dataclass(frozen=True)
@@ -114,13 +96,19 @@ class Node:
 
     @property
     def irreversible(self) -> bool:
-        """A click on this control probably cannot be undone."""
-        if self.role != "button" and self.role != "link":
+        """A click on this control probably cannot be undone.
+
+        A site search is a submit button too, but it only navigates. A link
+        counts only when its name starts with such a word ("Delete account"),
+        so that a headline mentioning a pay deal does not.
+        """
+        if (self.landmark or "").startswith("search"):
             return False
-        if self.input_type == "submit":
-            return True
-        lowered = f" {self.name.lower()} "
-        return any(f" {w}" in lowered for w in IRREVERSIBLE_WORDS)
+        if self.role == "button":
+            return self.input_type == "submit" or bool(_IRREVERSIBLE.search(self.name))
+        if self.role == "link":
+            return bool(_IRREVERSIBLE.match(self.name))
+        return False
 
     def spoken(self) -> str:
         """How a screen reader would announce this node in a read-out."""

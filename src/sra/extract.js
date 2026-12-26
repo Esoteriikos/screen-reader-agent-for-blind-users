@@ -192,7 +192,7 @@
         if (r === "heading") node.level = parseInt(el.getAttribute("aria-level") || tag.slice(1), 10) || 2;
         if (r === "link") node.href = el.getAttribute("href") || "";
         if (tag === "input") node.input_type = (el.getAttribute("type") || "text").toLowerCase();
-        if (tag === "button") node.input_type = (el.getAttribute("type") || "submit").toLowerCase();
+        if (tag === "button") node.input_type = el.form ? el.type : "button";
         if (tag === "select") node.options = Array.from(el.options).map(o => clean(o.textContent));
         if (r === "list" && !n) node.name = el.children.length + " items";
         if (["input", "select", "textarea", "button"].includes(tag)) node.form = formOf(el);

@@ -4,11 +4,26 @@ from __future__ import annotations
 
 import contextlib
 import pathlib
+from collections.abc import Iterator
 from typing import Protocol
 
 from sra.tree import Tree
 
 _EXTRACT_JS = (pathlib.Path(__file__).parent / "extract.js").read_text(encoding="utf-8")
+
+
+class BrowserError(RuntimeError):
+    """An action the page refused, for example a control covered by a dialog."""
+
+
+@contextlib.contextmanager
+def _acting() -> Iterator[None]:
+    from playwright.sync_api import Error
+
+    try:
+        yield
+    except Error as exc:
+        raise BrowserError(str(exc).splitlines()[0]) from exc
 
 
 def to_url(target: str) -> str:
@@ -55,20 +70,25 @@ class PlaywrightBrowser:
         return Tree.from_dict(data)
 
     def click(self, ref: str) -> None:
-        self._locator(ref).click()
+        with _acting():
+            self._locator(ref).click()
         self._settle()
 
     def fill(self, ref: str, text: str) -> None:
-        self._locator(ref).fill(text)
+        with _acting():
+            self._locator(ref).fill(text)
 
     def check(self, ref: str, checked: bool = True) -> None:
-        self._locator(ref).set_checked(checked)
+        with _acting():
+            self._locator(ref).set_checked(checked)
 
     def select(self, ref: str, option: str) -> None:
-        self._locator(ref).select_option(label=option)
+        with _acting():
+            self._locator(ref).select_option(label=option)
 
     def press(self, ref: str, key: str) -> None:
-        self._locator(ref).press(key)
+        with _acting():
+            self._locator(ref).press(key)
         self._settle()
 
     def url(self) -> str:
