@@ -69,5 +69,5 @@ Writes `results/voice-model.json`. Fills the row **Model answers** in the speech
 
 ## Afterwards
 
-1. Open a pull request with the four files in `results/` and the README rows. Put the GPU's name in the hardware column.
+1. Open a pull request with the three files in `results/` and the README rows. Put the GPU's name in the hardware column.
 2. Report the misheard instructions listed in the voice files. The voice is synthetic and clear, so these are a lower bound on what a person would meet.
