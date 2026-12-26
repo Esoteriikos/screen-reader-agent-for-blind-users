@@ -1,0 +1,3040 @@
+{
+  "command": "uv run python scripts/measure_savings.py",
+  "commit": "55f9e7fc85037e1340cc4863041547e441b8d016",
+  "source": "fixtures: tasks, pages and instructions written by the author",
+  "machine": {
+    "processors": 4,
+    "architecture": "x86_64"
+  },
+  "software": {
+    "os": "Linux-7.0.0-1024-azure-x86_64-with-glibc2.43",
+    "python": "3.13.18",
+    "playwright": "1.66.1",
+    "chromium": "161.0.8219.4"
+  },
+  "runs": {
+    "none": {
+      "completed": 20,
+      "words": 3805,
+      "arrival_words": 1859,
+      "inputs": 125,
+      "controls_needed": 55,
+      "controls_not_offered": 1,
+      "tasks": [
+        {
+          "task": "contact-form",
+          "completed": true,
+          "failures": [],
+          "words": 257,
+          "arrival_words": 103,
+          "inputs": 11,
+          "controls_needed": 5,
+          "controls_not_offered": []
+        },
+        {
+          "task": "contact-accessibility",
+          "completed": true,
+          "failures": [],
+          "words": 130,
+          "arrival_words": 103,
+          "inputs": 2,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "news-exam-story",
+          "completed": true,
+          "failures": [],
+          "words": 184,
+          "arrival_words": 149,
+          "inputs": 2,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "news-chip-story",
+          "completed": true,
+          "failures": [],
+          "words": 295,
+          "arrival_words": 149,
+          "inputs": 3,
+          "controls_needed": 1,
+          "controls_not_offered": [
+            "Chip shortage eases for carmakers"
+          ]
+        },
+        {
+          "task": "shop-add-to-basket",
+          "completed": true,
+          "failures": [],
+          "words": 185,
+          "arrival_words": 104,
+          "inputs": 7,
+          "controls_needed": 3,
+          "controls_not_offered": []
+        },
+        {
+          "task": "checkout",
+          "completed": true,
+          "failures": [],
+          "words": 268,
+          "arrival_words": 89,
+          "inputs": 13,
+          "controls_needed": 6,
+          "controls_not_offered": []
+        },
+        {
+          "task": "settings-marketing-off",
+          "completed": true,
+          "failures": [],
+          "words": 156,
+          "arrival_words": 73,
+          "inputs": 5,
+          "controls_needed": 2,
+          "controls_not_offered": []
+        },
+        {
+          "task": "settings-delete-account",
+          "completed": true,
+          "failures": [],
+          "words": 109,
+          "arrival_words": 73,
+          "inputs": 3,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "faq-reset-password",
+          "completed": true,
+          "failures": [],
+          "words": 109,
+          "arrival_words": 70,
+          "inputs": 2,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "library-filter",
+          "completed": true,
+          "failures": [],
+          "words": 205,
+          "arrival_words": 100,
+          "inputs": 7,
+          "controls_needed": 3,
+          "controls_not_offered": []
+        },
+        {
+          "task": "library-next-page",
+          "completed": true,
+          "failures": [],
+          "words": 211,
+          "arrival_words": 100,
+          "inputs": 2,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "event-register",
+          "completed": true,
+          "failures": [],
+          "words": 272,
+          "arrival_words": 93,
+          "inputs": 13,
+          "controls_needed": 6,
+          "controls_not_offered": []
+        },
+        {
+          "task": "inbox-delete-one",
+          "completed": true,
+          "failures": [],
+          "words": 124,
+          "arrival_words": 80,
+          "inputs": 3,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "files-delete-budget",
+          "completed": true,
+          "failures": [],
+          "words": 117,
+          "arrival_words": 68,
+          "inputs": 5,
+          "controls_needed": 2,
+          "controls_not_offered": []
+        },
+        {
+          "task": "bank-transfer",
+          "completed": true,
+          "failures": [],
+          "words": 195,
+          "arrival_words": 68,
+          "inputs": 9,
+          "controls_needed": 4,
+          "controls_not_offered": []
+        },
+        {
+          "task": "forum-reply",
+          "completed": true,
+          "failures": [],
+          "words": 209,
+          "arrival_words": 94,
+          "inputs": 7,
+          "controls_needed": 3,
+          "controls_not_offered": []
+        },
+        {
+          "task": "job-application",
+          "completed": true,
+          "failures": [],
+          "words": 259,
+          "arrival_words": 100,
+          "inputs": 11,
+          "controls_needed": 5,
+          "controls_not_offered": []
+        },
+        {
+          "task": "train-search",
+          "completed": true,
+          "failures": [],
+          "words": 230,
+          "arrival_words": 87,
+          "inputs": 11,
+          "controls_needed": 5,
+          "controls_not_offered": []
+        },
+        {
+          "task": "unsubscribe-all",
+          "completed": true,
+          "failures": [],
+          "words": 172,
+          "arrival_words": 81,
+          "inputs": 5,
+          "controls_needed": 2,
+          "controls_not_offered": []
+        },
+        {
+          "task": "cookies-reject-then-events",
+          "completed": true,
+          "failures": [],
+          "words": 118,
+          "arrival_words": 75,
+          "inputs": 4,
+          "controls_needed": 2,
+          "controls_not_offered": []
+        }
+      ]
+    },
+    "only goal_first": {
+      "completed": 20,
+      "words": 2373,
+      "arrival_words": 424,
+      "inputs": 142,
+      "controls_needed": 55,
+      "controls_not_offered": 1,
+      "tasks": [
+        {
+          "task": "contact-form",
+          "completed": true,
+          "failures": [],
+          "words": 193,
+          "arrival_words": 21,
+          "inputs": 12,
+          "controls_needed": 5,
+          "controls_not_offered": []
+        },
+        {
+          "task": "contact-accessibility",
+          "completed": true,
+          "failures": [],
+          "words": 48,
+          "arrival_words": 21,
+          "inputs": 3,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "news-exam-story",
+          "completed": true,
+          "failures": [],
+          "words": 44,
+          "arrival_words": 21,
+          "inputs": 2,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "news-chip-story",
+          "completed": true,
+          "failures": [],
+          "words": 42,
+          "arrival_words": 21,
+          "inputs": 2,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "shop-add-to-basket",
+          "completed": true,
+          "failures": [],
+          "words": 126,
+          "arrival_words": 20,
+          "inputs": 8,
+          "controls_needed": 3,
+          "controls_not_offered": []
+        },
+        {
+          "task": "checkout",
+          "completed": true,
+          "failures": [],
+          "words": 218,
+          "arrival_words": 17,
+          "inputs": 14,
+          "controls_needed": 6,
+          "controls_not_offered": []
+        },
+        {
+          "task": "settings-marketing-off",
+          "completed": true,
+          "failures": [],
+          "words": 117,
+          "arrival_words": 20,
+          "inputs": 6,
+          "controls_needed": 2,
+          "controls_not_offered": []
+        },
+        {
+          "task": "settings-delete-account",
+          "completed": true,
+          "failures": [],
+          "words": 69,
+          "arrival_words": 20,
+          "inputs": 4,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "faq-reset-password",
+          "completed": true,
+          "failures": [],
+          "words": 76,
+          "arrival_words": 22,
+          "inputs": 3,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "library-filter",
+          "completed": true,
+          "failures": [],
+          "words": 138,
+          "arrival_words": 23,
+          "inputs": 8,
+          "controls_needed": 3,
+          "controls_not_offered": []
+        },
+        {
+          "task": "library-next-page",
+          "completed": true,
+          "failures": [],
+          "words": 51,
+          "arrival_words": 23,
+          "inputs": 2,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "event-register",
+          "completed": true,
+          "failures": [],
+          "words": 215,
+          "arrival_words": 23,
+          "inputs": 14,
+          "controls_needed": 6,
+          "controls_not_offered": []
+        },
+        {
+          "task": "inbox-delete-one",
+          "completed": true,
+          "failures": [],
+          "words": 80,
+          "arrival_words": 21,
+          "inputs": 4,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "files-delete-budget",
+          "completed": true,
+          "failures": [],
+          "words": 87,
+          "arrival_words": 20,
+          "inputs": 7,
+          "controls_needed": 2,
+          "controls_not_offered": [
+            "Delete selected"
+          ]
+        },
+        {
+          "task": "bank-transfer",
+          "completed": true,
+          "failures": [],
+          "words": 149,
+          "arrival_words": 19,
+          "inputs": 10,
+          "controls_needed": 4,
+          "controls_not_offered": []
+        },
+        {
+          "task": "forum-reply",
+          "completed": true,
+          "failures": [],
+          "words": 146,
+          "arrival_words": 23,
+          "inputs": 8,
+          "controls_needed": 3,
+          "controls_not_offered": []
+        },
+        {
+          "task": "job-application",
+          "completed": true,
+          "failures": [],
+          "words": 213,
+          "arrival_words": 23,
+          "inputs": 12,
+          "controls_needed": 5,
+          "controls_not_offered": []
+        },
+        {
+          "task": "train-search",
+          "completed": true,
+          "failures": [],
+          "words": 165,
+          "arrival_words": 20,
+          "inputs": 12,
+          "controls_needed": 5,
+          "controls_not_offered": []
+        },
+        {
+          "task": "unsubscribe-all",
+          "completed": true,
+          "failures": [],
+          "words": 124,
+          "arrival_words": 22,
+          "inputs": 6,
+          "controls_needed": 2,
+          "controls_not_offered": []
+        },
+        {
+          "task": "cookies-reject-then-events",
+          "completed": true,
+          "failures": [],
+          "words": 72,
+          "arrival_words": 24,
+          "inputs": 5,
+          "controls_needed": 2,
+          "controls_not_offered": []
+        }
+      ]
+    },
+    "only short_turns": {
+      "completed": 20,
+      "words": 3020,
+      "arrival_words": 1859,
+      "inputs": 125,
+      "controls_needed": 55,
+      "controls_not_offered": 1,
+      "tasks": [
+        {
+          "task": "contact-form",
+          "completed": true,
+          "failures": [],
+          "words": 183,
+          "arrival_words": 103,
+          "inputs": 11,
+          "controls_needed": 5,
+          "controls_not_offered": []
+        },
+        {
+          "task": "contact-accessibility",
+          "completed": true,
+          "failures": [],
+          "words": 123,
+          "arrival_words": 103,
+          "inputs": 2,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "news-exam-story",
+          "completed": true,
+          "failures": [],
+          "words": 177,
+          "arrival_words": 149,
+          "inputs": 2,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "news-chip-story",
+          "completed": true,
+          "failures": [],
+          "words": 288,
+          "arrival_words": 149,
+          "inputs": 3,
+          "controls_needed": 1,
+          "controls_not_offered": [
+            "Chip shortage eases for carmakers"
+          ]
+        },
+        {
+          "task": "shop-add-to-basket",
+          "completed": true,
+          "failures": [],
+          "words": 143,
+          "arrival_words": 104,
+          "inputs": 7,
+          "controls_needed": 3,
+          "controls_not_offered": []
+        },
+        {
+          "task": "checkout",
+          "completed": true,
+          "failures": [],
+          "words": 178,
+          "arrival_words": 89,
+          "inputs": 13,
+          "controls_needed": 6,
+          "controls_not_offered": []
+        },
+        {
+          "task": "settings-marketing-off",
+          "completed": true,
+          "failures": [],
+          "words": 124,
+          "arrival_words": 73,
+          "inputs": 5,
+          "controls_needed": 2,
+          "controls_not_offered": []
+        },
+        {
+          "task": "settings-delete-account",
+          "completed": true,
+          "failures": [],
+          "words": 87,
+          "arrival_words": 73,
+          "inputs": 3,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "faq-reset-password",
+          "completed": true,
+          "failures": [],
+          "words": 102,
+          "arrival_words": 70,
+          "inputs": 2,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "library-filter",
+          "completed": true,
+          "failures": [],
+          "words": 161,
+          "arrival_words": 100,
+          "inputs": 7,
+          "controls_needed": 3,
+          "controls_not_offered": []
+        },
+        {
+          "task": "library-next-page",
+          "completed": true,
+          "failures": [],
+          "words": 204,
+          "arrival_words": 100,
+          "inputs": 2,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "event-register",
+          "completed": true,
+          "failures": [],
+          "words": 182,
+          "arrival_words": 93,
+          "inputs": 13,
+          "controls_needed": 6,
+          "controls_not_offered": []
+        },
+        {
+          "task": "inbox-delete-one",
+          "completed": true,
+          "failures": [],
+          "words": 100,
+          "arrival_words": 80,
+          "inputs": 3,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "files-delete-budget",
+          "completed": true,
+          "failures": [],
+          "words": 84,
+          "arrival_words": 68,
+          "inputs": 5,
+          "controls_needed": 2,
+          "controls_not_offered": []
+        },
+        {
+          "task": "bank-transfer",
+          "completed": true,
+          "failures": [],
+          "words": 137,
+          "arrival_words": 68,
+          "inputs": 9,
+          "controls_needed": 4,
+          "controls_not_offered": []
+        },
+        {
+          "task": "forum-reply",
+          "completed": true,
+          "failures": [],
+          "words": 158,
+          "arrival_words": 94,
+          "inputs": 7,
+          "controls_needed": 3,
+          "controls_not_offered": []
+        },
+        {
+          "task": "job-application",
+          "completed": true,
+          "failures": [],
+          "words": 185,
+          "arrival_words": 100,
+          "inputs": 11,
+          "controls_needed": 5,
+          "controls_not_offered": []
+        },
+        {
+          "task": "train-search",
+          "completed": true,
+          "failures": [],
+          "words": 161,
+          "arrival_words": 87,
+          "inputs": 11,
+          "controls_needed": 5,
+          "controls_not_offered": []
+        },
+        {
+          "task": "unsubscribe-all",
+          "completed": true,
+          "failures": [],
+          "words": 139,
+          "arrival_words": 81,
+          "inputs": 5,
+          "controls_needed": 2,
+          "controls_not_offered": []
+        },
+        {
+          "task": "cookies-reject-then-events",
+          "completed": true,
+          "failures": [],
+          "words": 104,
+          "arrival_words": 75,
+          "inputs": 4,
+          "controls_needed": 2,
+          "controls_not_offered": []
+        }
+      ]
+    },
+    "only several_fields": {
+      "completed": 20,
+      "words": 3378,
+      "arrival_words": 1859,
+      "inputs": 81,
+      "controls_needed": 55,
+      "controls_not_offered": 1,
+      "tasks": [
+        {
+          "task": "contact-form",
+          "completed": true,
+          "failures": [],
+          "words": 199,
+          "arrival_words": 103,
+          "inputs": 5,
+          "controls_needed": 5,
+          "controls_not_offered": []
+        },
+        {
+          "task": "contact-accessibility",
+          "completed": true,
+          "failures": [],
+          "words": 130,
+          "arrival_words": 103,
+          "inputs": 2,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "news-exam-story",
+          "completed": true,
+          "failures": [],
+          "words": 184,
+          "arrival_words": 149,
+          "inputs": 2,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "news-chip-story",
+          "completed": true,
+          "failures": [],
+          "words": 295,
+          "arrival_words": 149,
+          "inputs": 3,
+          "controls_needed": 1,
+          "controls_not_offered": [
+            "Chip shortage eases for carmakers"
+          ]
+        },
+        {
+          "task": "shop-add-to-basket",
+          "completed": true,
+          "failures": [],
+          "words": 165,
+          "arrival_words": 104,
+          "inputs": 5,
+          "controls_needed": 3,
+          "controls_not_offered": []
+        },
+        {
+          "task": "checkout",
+          "completed": true,
+          "failures": [],
+          "words": 191,
+          "arrival_words": 89,
+          "inputs": 5,
+          "controls_needed": 6,
+          "controls_not_offered": []
+        },
+        {
+          "task": "settings-marketing-off",
+          "completed": true,
+          "failures": [],
+          "words": 156,
+          "arrival_words": 73,
+          "inputs": 5,
+          "controls_needed": 2,
+          "controls_not_offered": []
+        },
+        {
+          "task": "settings-delete-account",
+          "completed": true,
+          "failures": [],
+          "words": 109,
+          "arrival_words": 73,
+          "inputs": 3,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "faq-reset-password",
+          "completed": true,
+          "failures": [],
+          "words": 109,
+          "arrival_words": 70,
+          "inputs": 2,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "library-filter",
+          "completed": true,
+          "failures": [],
+          "words": 183,
+          "arrival_words": 100,
+          "inputs": 5,
+          "controls_needed": 3,
+          "controls_not_offered": []
+        },
+        {
+          "task": "library-next-page",
+          "completed": true,
+          "failures": [],
+          "words": 211,
+          "arrival_words": 100,
+          "inputs": 2,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "event-register",
+          "completed": true,
+          "failures": [],
+          "words": 197,
+          "arrival_words": 93,
+          "inputs": 5,
+          "controls_needed": 6,
+          "controls_not_offered": []
+        },
+        {
+          "task": "inbox-delete-one",
+          "completed": true,
+          "failures": [],
+          "words": 124,
+          "arrival_words": 80,
+          "inputs": 3,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "files-delete-budget",
+          "completed": true,
+          "failures": [],
+          "words": 117,
+          "arrival_words": 68,
+          "inputs": 5,
+          "controls_needed": 2,
+          "controls_not_offered": []
+        },
+        {
+          "task": "bank-transfer",
+          "completed": true,
+          "failures": [],
+          "words": 156,
+          "arrival_words": 68,
+          "inputs": 5,
+          "controls_needed": 4,
+          "controls_not_offered": []
+        },
+        {
+          "task": "forum-reply",
+          "completed": true,
+          "failures": [],
+          "words": 182,
+          "arrival_words": 94,
+          "inputs": 5,
+          "controls_needed": 3,
+          "controls_not_offered": []
+        },
+        {
+          "task": "job-application",
+          "completed": true,
+          "failures": [],
+          "words": 201,
+          "arrival_words": 100,
+          "inputs": 5,
+          "controls_needed": 5,
+          "controls_not_offered": []
+        },
+        {
+          "task": "train-search",
+          "completed": true,
+          "failures": [],
+          "words": 179,
+          "arrival_words": 87,
+          "inputs": 5,
+          "controls_needed": 5,
+          "controls_not_offered": []
+        },
+        {
+          "task": "unsubscribe-all",
+          "completed": true,
+          "failures": [],
+          "words": 172,
+          "arrival_words": 81,
+          "inputs": 5,
+          "controls_needed": 2,
+          "controls_not_offered": []
+        },
+        {
+          "task": "cookies-reject-then-events",
+          "completed": true,
+          "failures": [],
+          "words": 118,
+          "arrival_words": 75,
+          "inputs": 4,
+          "controls_needed": 2,
+          "controls_not_offered": []
+        }
+      ]
+    },
+    "only changes_only": {
+      "completed": 20,
+      "words": 3803,
+      "arrival_words": 1859,
+      "inputs": 125,
+      "controls_needed": 55,
+      "controls_not_offered": 1,
+      "tasks": [
+        {
+          "task": "contact-form",
+          "completed": true,
+          "failures": [],
+          "words": 257,
+          "arrival_words": 103,
+          "inputs": 11,
+          "controls_needed": 5,
+          "controls_not_offered": []
+        },
+        {
+          "task": "contact-accessibility",
+          "completed": true,
+          "failures": [],
+          "words": 130,
+          "arrival_words": 103,
+          "inputs": 2,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "news-exam-story",
+          "completed": true,
+          "failures": [],
+          "words": 184,
+          "arrival_words": 149,
+          "inputs": 2,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "news-chip-story",
+          "completed": true,
+          "failures": [],
+          "words": 295,
+          "arrival_words": 149,
+          "inputs": 3,
+          "controls_needed": 1,
+          "controls_not_offered": [
+            "Chip shortage eases for carmakers"
+          ]
+        },
+        {
+          "task": "shop-add-to-basket",
+          "completed": true,
+          "failures": [],
+          "words": 185,
+          "arrival_words": 104,
+          "inputs": 7,
+          "controls_needed": 3,
+          "controls_not_offered": []
+        },
+        {
+          "task": "checkout",
+          "completed": true,
+          "failures": [],
+          "words": 268,
+          "arrival_words": 89,
+          "inputs": 13,
+          "controls_needed": 6,
+          "controls_not_offered": []
+        },
+        {
+          "task": "settings-marketing-off",
+          "completed": true,
+          "failures": [],
+          "words": 156,
+          "arrival_words": 73,
+          "inputs": 5,
+          "controls_needed": 2,
+          "controls_not_offered": []
+        },
+        {
+          "task": "settings-delete-account",
+          "completed": true,
+          "failures": [],
+          "words": 109,
+          "arrival_words": 73,
+          "inputs": 3,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "faq-reset-password",
+          "completed": true,
+          "failures": [],
+          "words": 107,
+          "arrival_words": 70,
+          "inputs": 2,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "library-filter",
+          "completed": true,
+          "failures": [],
+          "words": 205,
+          "arrival_words": 100,
+          "inputs": 7,
+          "controls_needed": 3,
+          "controls_not_offered": []
+        },
+        {
+          "task": "library-next-page",
+          "completed": true,
+          "failures": [],
+          "words": 211,
+          "arrival_words": 100,
+          "inputs": 2,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "event-register",
+          "completed": true,
+          "failures": [],
+          "words": 272,
+          "arrival_words": 93,
+          "inputs": 13,
+          "controls_needed": 6,
+          "controls_not_offered": []
+        },
+        {
+          "task": "inbox-delete-one",
+          "completed": true,
+          "failures": [],
+          "words": 124,
+          "arrival_words": 80,
+          "inputs": 3,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "files-delete-budget",
+          "completed": true,
+          "failures": [],
+          "words": 117,
+          "arrival_words": 68,
+          "inputs": 5,
+          "controls_needed": 2,
+          "controls_not_offered": []
+        },
+        {
+          "task": "bank-transfer",
+          "completed": true,
+          "failures": [],
+          "words": 195,
+          "arrival_words": 68,
+          "inputs": 9,
+          "controls_needed": 4,
+          "controls_not_offered": []
+        },
+        {
+          "task": "forum-reply",
+          "completed": true,
+          "failures": [],
+          "words": 209,
+          "arrival_words": 94,
+          "inputs": 7,
+          "controls_needed": 3,
+          "controls_not_offered": []
+        },
+        {
+          "task": "job-application",
+          "completed": true,
+          "failures": [],
+          "words": 259,
+          "arrival_words": 100,
+          "inputs": 11,
+          "controls_needed": 5,
+          "controls_not_offered": []
+        },
+        {
+          "task": "train-search",
+          "completed": true,
+          "failures": [],
+          "words": 230,
+          "arrival_words": 87,
+          "inputs": 11,
+          "controls_needed": 5,
+          "controls_not_offered": []
+        },
+        {
+          "task": "unsubscribe-all",
+          "completed": true,
+          "failures": [],
+          "words": 172,
+          "arrival_words": 81,
+          "inputs": 5,
+          "controls_needed": 2,
+          "controls_not_offered": []
+        },
+        {
+          "task": "cookies-reject-then-events",
+          "completed": true,
+          "failures": [],
+          "words": 118,
+          "arrival_words": 75,
+          "inputs": 4,
+          "controls_needed": 2,
+          "controls_not_offered": []
+        }
+      ]
+    },
+    "only by_place": {
+      "completed": 20,
+      "words": 3867,
+      "arrival_words": 1899,
+      "inputs": 125,
+      "controls_needed": 55,
+      "controls_not_offered": 1,
+      "tasks": [
+        {
+          "task": "contact-form",
+          "completed": true,
+          "failures": [],
+          "words": 257,
+          "arrival_words": 103,
+          "inputs": 11,
+          "controls_needed": 5,
+          "controls_not_offered": []
+        },
+        {
+          "task": "contact-accessibility",
+          "completed": true,
+          "failures": [],
+          "words": 130,
+          "arrival_words": 103,
+          "inputs": 2,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "news-exam-story",
+          "completed": true,
+          "failures": [],
+          "words": 195,
+          "arrival_words": 160,
+          "inputs": 2,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "news-chip-story",
+          "completed": true,
+          "failures": [],
+          "words": 328,
+          "arrival_words": 160,
+          "inputs": 3,
+          "controls_needed": 1,
+          "controls_not_offered": [
+            "Chip shortage eases for carmakers"
+          ]
+        },
+        {
+          "task": "shop-add-to-basket",
+          "completed": true,
+          "failures": [],
+          "words": 194,
+          "arrival_words": 113,
+          "inputs": 7,
+          "controls_needed": 3,
+          "controls_not_offered": []
+        },
+        {
+          "task": "checkout",
+          "completed": true,
+          "failures": [],
+          "words": 268,
+          "arrival_words": 89,
+          "inputs": 13,
+          "controls_needed": 6,
+          "controls_not_offered": []
+        },
+        {
+          "task": "settings-marketing-off",
+          "completed": true,
+          "failures": [],
+          "words": 156,
+          "arrival_words": 73,
+          "inputs": 5,
+          "controls_needed": 2,
+          "controls_not_offered": []
+        },
+        {
+          "task": "settings-delete-account",
+          "completed": true,
+          "failures": [],
+          "words": 109,
+          "arrival_words": 73,
+          "inputs": 3,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "faq-reset-password",
+          "completed": true,
+          "failures": [],
+          "words": 109,
+          "arrival_words": 70,
+          "inputs": 2,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "library-filter",
+          "completed": true,
+          "failures": [],
+          "words": 205,
+          "arrival_words": 100,
+          "inputs": 7,
+          "controls_needed": 3,
+          "controls_not_offered": []
+        },
+        {
+          "task": "library-next-page",
+          "completed": true,
+          "failures": [],
+          "words": 211,
+          "arrival_words": 100,
+          "inputs": 2,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "event-register",
+          "completed": true,
+          "failures": [],
+          "words": 272,
+          "arrival_words": 93,
+          "inputs": 13,
+          "controls_needed": 6,
+          "controls_not_offered": []
+        },
+        {
+          "task": "inbox-delete-one",
+          "completed": true,
+          "failures": [],
+          "words": 124,
+          "arrival_words": 80,
+          "inputs": 3,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "files-delete-budget",
+          "completed": true,
+          "failures": [],
+          "words": 117,
+          "arrival_words": 68,
+          "inputs": 5,
+          "controls_needed": 2,
+          "controls_not_offered": []
+        },
+        {
+          "task": "bank-transfer",
+          "completed": true,
+          "failures": [],
+          "words": 195,
+          "arrival_words": 68,
+          "inputs": 9,
+          "controls_needed": 4,
+          "controls_not_offered": []
+        },
+        {
+          "task": "forum-reply",
+          "completed": true,
+          "failures": [],
+          "words": 218,
+          "arrival_words": 103,
+          "inputs": 7,
+          "controls_needed": 3,
+          "controls_not_offered": []
+        },
+        {
+          "task": "job-application",
+          "completed": true,
+          "failures": [],
+          "words": 259,
+          "arrival_words": 100,
+          "inputs": 11,
+          "controls_needed": 5,
+          "controls_not_offered": []
+        },
+        {
+          "task": "train-search",
+          "completed": true,
+          "failures": [],
+          "words": 230,
+          "arrival_words": 87,
+          "inputs": 11,
+          "controls_needed": 5,
+          "controls_not_offered": []
+        },
+        {
+          "task": "unsubscribe-all",
+          "completed": true,
+          "failures": [],
+          "words": 172,
+          "arrival_words": 81,
+          "inputs": 5,
+          "controls_needed": 2,
+          "controls_not_offered": []
+        },
+        {
+          "task": "cookies-reject-then-events",
+          "completed": true,
+          "failures": [],
+          "words": 118,
+          "arrival_words": 75,
+          "inputs": 4,
+          "controls_needed": 2,
+          "controls_not_offered": []
+        }
+      ]
+    },
+    "all but goal_first": {
+      "completed": 20,
+      "words": 3074,
+      "arrival_words": 1899,
+      "inputs": 81,
+      "controls_needed": 55,
+      "controls_not_offered": 1,
+      "tasks": [
+        {
+          "task": "contact-form",
+          "completed": true,
+          "failures": [],
+          "words": 180,
+          "arrival_words": 103,
+          "inputs": 5,
+          "controls_needed": 5,
+          "controls_not_offered": []
+        },
+        {
+          "task": "contact-accessibility",
+          "completed": true,
+          "failures": [],
+          "words": 123,
+          "arrival_words": 103,
+          "inputs": 2,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "news-exam-story",
+          "completed": true,
+          "failures": [],
+          "words": 188,
+          "arrival_words": 160,
+          "inputs": 2,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "news-chip-story",
+          "completed": true,
+          "failures": [],
+          "words": 321,
+          "arrival_words": 160,
+          "inputs": 3,
+          "controls_needed": 1,
+          "controls_not_offered": [
+            "Chip shortage eases for carmakers"
+          ]
+        },
+        {
+          "task": "shop-add-to-basket",
+          "completed": true,
+          "failures": [],
+          "words": 155,
+          "arrival_words": 113,
+          "inputs": 5,
+          "controls_needed": 3,
+          "controls_not_offered": []
+        },
+        {
+          "task": "checkout",
+          "completed": true,
+          "failures": [],
+          "words": 172,
+          "arrival_words": 89,
+          "inputs": 5,
+          "controls_needed": 6,
+          "controls_not_offered": []
+        },
+        {
+          "task": "settings-marketing-off",
+          "completed": true,
+          "failures": [],
+          "words": 124,
+          "arrival_words": 73,
+          "inputs": 5,
+          "controls_needed": 2,
+          "controls_not_offered": []
+        },
+        {
+          "task": "settings-delete-account",
+          "completed": true,
+          "failures": [],
+          "words": 87,
+          "arrival_words": 73,
+          "inputs": 3,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "faq-reset-password",
+          "completed": true,
+          "failures": [],
+          "words": 100,
+          "arrival_words": 70,
+          "inputs": 2,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "library-filter",
+          "completed": true,
+          "failures": [],
+          "words": 164,
+          "arrival_words": 100,
+          "inputs": 5,
+          "controls_needed": 3,
+          "controls_not_offered": []
+        },
+        {
+          "task": "library-next-page",
+          "completed": true,
+          "failures": [],
+          "words": 204,
+          "arrival_words": 100,
+          "inputs": 2,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "event-register",
+          "completed": true,
+          "failures": [],
+          "words": 178,
+          "arrival_words": 93,
+          "inputs": 5,
+          "controls_needed": 6,
+          "controls_not_offered": []
+        },
+        {
+          "task": "inbox-delete-one",
+          "completed": true,
+          "failures": [],
+          "words": 100,
+          "arrival_words": 80,
+          "inputs": 3,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "files-delete-budget",
+          "completed": true,
+          "failures": [],
+          "words": 84,
+          "arrival_words": 68,
+          "inputs": 5,
+          "controls_needed": 2,
+          "controls_not_offered": []
+        },
+        {
+          "task": "bank-transfer",
+          "completed": true,
+          "failures": [],
+          "words": 137,
+          "arrival_words": 68,
+          "inputs": 5,
+          "controls_needed": 4,
+          "controls_not_offered": []
+        },
+        {
+          "task": "forum-reply",
+          "completed": true,
+          "failures": [],
+          "words": 172,
+          "arrival_words": 103,
+          "inputs": 5,
+          "controls_needed": 3,
+          "controls_not_offered": []
+        },
+        {
+          "task": "job-application",
+          "completed": true,
+          "failures": [],
+          "words": 182,
+          "arrival_words": 100,
+          "inputs": 5,
+          "controls_needed": 5,
+          "controls_not_offered": []
+        },
+        {
+          "task": "train-search",
+          "completed": true,
+          "failures": [],
+          "words": 160,
+          "arrival_words": 87,
+          "inputs": 5,
+          "controls_needed": 5,
+          "controls_not_offered": []
+        },
+        {
+          "task": "unsubscribe-all",
+          "completed": true,
+          "failures": [],
+          "words": 139,
+          "arrival_words": 81,
+          "inputs": 5,
+          "controls_needed": 2,
+          "controls_not_offered": []
+        },
+        {
+          "task": "cookies-reject-then-events",
+          "completed": true,
+          "failures": [],
+          "words": 104,
+          "arrival_words": 75,
+          "inputs": 4,
+          "controls_needed": 2,
+          "controls_not_offered": []
+        }
+      ]
+    },
+    "all but short_turns": {
+      "completed": 20,
+      "words": 1944,
+      "arrival_words": 424,
+      "inputs": 98,
+      "controls_needed": 55,
+      "controls_not_offered": 1,
+      "tasks": [
+        {
+          "task": "contact-form",
+          "completed": true,
+          "failures": [],
+          "words": 135,
+          "arrival_words": 21,
+          "inputs": 6,
+          "controls_needed": 5,
+          "controls_not_offered": []
+        },
+        {
+          "task": "contact-accessibility",
+          "completed": true,
+          "failures": [],
+          "words": 48,
+          "arrival_words": 21,
+          "inputs": 3,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "news-exam-story",
+          "completed": true,
+          "failures": [],
+          "words": 44,
+          "arrival_words": 21,
+          "inputs": 2,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "news-chip-story",
+          "completed": true,
+          "failures": [],
+          "words": 42,
+          "arrival_words": 21,
+          "inputs": 2,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "shop-add-to-basket",
+          "completed": true,
+          "failures": [],
+          "words": 106,
+          "arrival_words": 20,
+          "inputs": 6,
+          "controls_needed": 3,
+          "controls_not_offered": []
+        },
+        {
+          "task": "checkout",
+          "completed": true,
+          "failures": [],
+          "words": 141,
+          "arrival_words": 17,
+          "inputs": 6,
+          "controls_needed": 6,
+          "controls_not_offered": []
+        },
+        {
+          "task": "settings-marketing-off",
+          "completed": true,
+          "failures": [],
+          "words": 117,
+          "arrival_words": 20,
+          "inputs": 6,
+          "controls_needed": 2,
+          "controls_not_offered": []
+        },
+        {
+          "task": "settings-delete-account",
+          "completed": true,
+          "failures": [],
+          "words": 69,
+          "arrival_words": 20,
+          "inputs": 4,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "faq-reset-password",
+          "completed": true,
+          "failures": [],
+          "words": 74,
+          "arrival_words": 22,
+          "inputs": 3,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "library-filter",
+          "completed": true,
+          "failures": [],
+          "words": 116,
+          "arrival_words": 23,
+          "inputs": 6,
+          "controls_needed": 3,
+          "controls_not_offered": []
+        },
+        {
+          "task": "library-next-page",
+          "completed": true,
+          "failures": [],
+          "words": 51,
+          "arrival_words": 23,
+          "inputs": 2,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "event-register",
+          "completed": true,
+          "failures": [],
+          "words": 140,
+          "arrival_words": 23,
+          "inputs": 6,
+          "controls_needed": 6,
+          "controls_not_offered": []
+        },
+        {
+          "task": "inbox-delete-one",
+          "completed": true,
+          "failures": [],
+          "words": 80,
+          "arrival_words": 21,
+          "inputs": 4,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "files-delete-budget",
+          "completed": true,
+          "failures": [],
+          "words": 87,
+          "arrival_words": 20,
+          "inputs": 7,
+          "controls_needed": 2,
+          "controls_not_offered": [
+            "Delete selected"
+          ]
+        },
+        {
+          "task": "bank-transfer",
+          "completed": true,
+          "failures": [],
+          "words": 110,
+          "arrival_words": 19,
+          "inputs": 6,
+          "controls_needed": 4,
+          "controls_not_offered": []
+        },
+        {
+          "task": "forum-reply",
+          "completed": true,
+          "failures": [],
+          "words": 119,
+          "arrival_words": 23,
+          "inputs": 6,
+          "controls_needed": 3,
+          "controls_not_offered": []
+        },
+        {
+          "task": "job-application",
+          "completed": true,
+          "failures": [],
+          "words": 155,
+          "arrival_words": 23,
+          "inputs": 6,
+          "controls_needed": 5,
+          "controls_not_offered": []
+        },
+        {
+          "task": "train-search",
+          "completed": true,
+          "failures": [],
+          "words": 114,
+          "arrival_words": 20,
+          "inputs": 6,
+          "controls_needed": 5,
+          "controls_not_offered": []
+        },
+        {
+          "task": "unsubscribe-all",
+          "completed": true,
+          "failures": [],
+          "words": 124,
+          "arrival_words": 22,
+          "inputs": 6,
+          "controls_needed": 2,
+          "controls_not_offered": []
+        },
+        {
+          "task": "cookies-reject-then-events",
+          "completed": true,
+          "failures": [],
+          "words": 72,
+          "arrival_words": 24,
+          "inputs": 5,
+          "controls_needed": 2,
+          "controls_not_offered": []
+        }
+      ]
+    },
+    "all but several_fields": {
+      "completed": 20,
+      "words": 1586,
+      "arrival_words": 424,
+      "inputs": 142,
+      "controls_needed": 55,
+      "controls_not_offered": 1,
+      "tasks": [
+        {
+          "task": "contact-form",
+          "completed": true,
+          "failures": [],
+          "words": 119,
+          "arrival_words": 21,
+          "inputs": 12,
+          "controls_needed": 5,
+          "controls_not_offered": []
+        },
+        {
+          "task": "contact-accessibility",
+          "completed": true,
+          "failures": [],
+          "words": 41,
+          "arrival_words": 21,
+          "inputs": 3,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "news-exam-story",
+          "completed": true,
+          "failures": [],
+          "words": 37,
+          "arrival_words": 21,
+          "inputs": 2,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "news-chip-story",
+          "completed": true,
+          "failures": [],
+          "words": 35,
+          "arrival_words": 21,
+          "inputs": 2,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "shop-add-to-basket",
+          "completed": true,
+          "failures": [],
+          "words": 84,
+          "arrival_words": 20,
+          "inputs": 8,
+          "controls_needed": 3,
+          "controls_not_offered": []
+        },
+        {
+          "task": "checkout",
+          "completed": true,
+          "failures": [],
+          "words": 128,
+          "arrival_words": 17,
+          "inputs": 14,
+          "controls_needed": 6,
+          "controls_not_offered": []
+        },
+        {
+          "task": "settings-marketing-off",
+          "completed": true,
+          "failures": [],
+          "words": 85,
+          "arrival_words": 20,
+          "inputs": 6,
+          "controls_needed": 2,
+          "controls_not_offered": []
+        },
+        {
+          "task": "settings-delete-account",
+          "completed": true,
+          "failures": [],
+          "words": 47,
+          "arrival_words": 20,
+          "inputs": 4,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "faq-reset-password",
+          "completed": true,
+          "failures": [],
+          "words": 67,
+          "arrival_words": 22,
+          "inputs": 3,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "library-filter",
+          "completed": true,
+          "failures": [],
+          "words": 94,
+          "arrival_words": 23,
+          "inputs": 8,
+          "controls_needed": 3,
+          "controls_not_offered": []
+        },
+        {
+          "task": "library-next-page",
+          "completed": true,
+          "failures": [],
+          "words": 44,
+          "arrival_words": 23,
+          "inputs": 2,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "event-register",
+          "completed": true,
+          "failures": [],
+          "words": 125,
+          "arrival_words": 23,
+          "inputs": 14,
+          "controls_needed": 6,
+          "controls_not_offered": []
+        },
+        {
+          "task": "inbox-delete-one",
+          "completed": true,
+          "failures": [],
+          "words": 56,
+          "arrival_words": 21,
+          "inputs": 4,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "files-delete-budget",
+          "completed": true,
+          "failures": [],
+          "words": 54,
+          "arrival_words": 20,
+          "inputs": 7,
+          "controls_needed": 2,
+          "controls_not_offered": [
+            "Delete selected"
+          ]
+        },
+        {
+          "task": "bank-transfer",
+          "completed": true,
+          "failures": [],
+          "words": 91,
+          "arrival_words": 19,
+          "inputs": 10,
+          "controls_needed": 4,
+          "controls_not_offered": []
+        },
+        {
+          "task": "forum-reply",
+          "completed": true,
+          "failures": [],
+          "words": 95,
+          "arrival_words": 23,
+          "inputs": 8,
+          "controls_needed": 3,
+          "controls_not_offered": []
+        },
+        {
+          "task": "job-application",
+          "completed": true,
+          "failures": [],
+          "words": 139,
+          "arrival_words": 23,
+          "inputs": 12,
+          "controls_needed": 5,
+          "controls_not_offered": []
+        },
+        {
+          "task": "train-search",
+          "completed": true,
+          "failures": [],
+          "words": 96,
+          "arrival_words": 20,
+          "inputs": 12,
+          "controls_needed": 5,
+          "controls_not_offered": []
+        },
+        {
+          "task": "unsubscribe-all",
+          "completed": true,
+          "failures": [],
+          "words": 91,
+          "arrival_words": 22,
+          "inputs": 6,
+          "controls_needed": 2,
+          "controls_not_offered": []
+        },
+        {
+          "task": "cookies-reject-then-events",
+          "completed": true,
+          "failures": [],
+          "words": 58,
+          "arrival_words": 24,
+          "inputs": 5,
+          "controls_needed": 2,
+          "controls_not_offered": []
+        }
+      ]
+    },
+    "all but changes_only": {
+      "completed": 20,
+      "words": 1582,
+      "arrival_words": 424,
+      "inputs": 98,
+      "controls_needed": 55,
+      "controls_not_offered": 1,
+      "tasks": [
+        {
+          "task": "contact-form",
+          "completed": true,
+          "failures": [],
+          "words": 116,
+          "arrival_words": 21,
+          "inputs": 6,
+          "controls_needed": 5,
+          "controls_not_offered": []
+        },
+        {
+          "task": "contact-accessibility",
+          "completed": true,
+          "failures": [],
+          "words": 41,
+          "arrival_words": 21,
+          "inputs": 3,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "news-exam-story",
+          "completed": true,
+          "failures": [],
+          "words": 37,
+          "arrival_words": 21,
+          "inputs": 2,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "news-chip-story",
+          "completed": true,
+          "failures": [],
+          "words": 35,
+          "arrival_words": 21,
+          "inputs": 2,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "shop-add-to-basket",
+          "completed": true,
+          "failures": [],
+          "words": 87,
+          "arrival_words": 20,
+          "inputs": 6,
+          "controls_needed": 3,
+          "controls_not_offered": []
+        },
+        {
+          "task": "checkout",
+          "completed": true,
+          "failures": [],
+          "words": 122,
+          "arrival_words": 17,
+          "inputs": 6,
+          "controls_needed": 6,
+          "controls_not_offered": []
+        },
+        {
+          "task": "settings-marketing-off",
+          "completed": true,
+          "failures": [],
+          "words": 85,
+          "arrival_words": 20,
+          "inputs": 6,
+          "controls_needed": 2,
+          "controls_not_offered": []
+        },
+        {
+          "task": "settings-delete-account",
+          "completed": true,
+          "failures": [],
+          "words": 47,
+          "arrival_words": 20,
+          "inputs": 4,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "faq-reset-password",
+          "completed": true,
+          "failures": [],
+          "words": 69,
+          "arrival_words": 22,
+          "inputs": 3,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "library-filter",
+          "completed": true,
+          "failures": [],
+          "words": 97,
+          "arrival_words": 23,
+          "inputs": 6,
+          "controls_needed": 3,
+          "controls_not_offered": []
+        },
+        {
+          "task": "library-next-page",
+          "completed": true,
+          "failures": [],
+          "words": 44,
+          "arrival_words": 23,
+          "inputs": 2,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "event-register",
+          "completed": true,
+          "failures": [],
+          "words": 121,
+          "arrival_words": 23,
+          "inputs": 6,
+          "controls_needed": 6,
+          "controls_not_offered": []
+        },
+        {
+          "task": "inbox-delete-one",
+          "completed": true,
+          "failures": [],
+          "words": 56,
+          "arrival_words": 21,
+          "inputs": 4,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "files-delete-budget",
+          "completed": true,
+          "failures": [],
+          "words": 54,
+          "arrival_words": 20,
+          "inputs": 7,
+          "controls_needed": 2,
+          "controls_not_offered": [
+            "Delete selected"
+          ]
+        },
+        {
+          "task": "bank-transfer",
+          "completed": true,
+          "failures": [],
+          "words": 91,
+          "arrival_words": 19,
+          "inputs": 6,
+          "controls_needed": 4,
+          "controls_not_offered": []
+        },
+        {
+          "task": "forum-reply",
+          "completed": true,
+          "failures": [],
+          "words": 100,
+          "arrival_words": 23,
+          "inputs": 6,
+          "controls_needed": 3,
+          "controls_not_offered": []
+        },
+        {
+          "task": "job-application",
+          "completed": true,
+          "failures": [],
+          "words": 136,
+          "arrival_words": 23,
+          "inputs": 6,
+          "controls_needed": 5,
+          "controls_not_offered": []
+        },
+        {
+          "task": "train-search",
+          "completed": true,
+          "failures": [],
+          "words": 95,
+          "arrival_words": 20,
+          "inputs": 6,
+          "controls_needed": 5,
+          "controls_not_offered": []
+        },
+        {
+          "task": "unsubscribe-all",
+          "completed": true,
+          "failures": [],
+          "words": 91,
+          "arrival_words": 22,
+          "inputs": 6,
+          "controls_needed": 2,
+          "controls_not_offered": []
+        },
+        {
+          "task": "cookies-reject-then-events",
+          "completed": true,
+          "failures": [],
+          "words": 58,
+          "arrival_words": 24,
+          "inputs": 5,
+          "controls_needed": 2,
+          "controls_not_offered": []
+        }
+      ]
+    },
+    "all but by_place": {
+      "completed": 20,
+      "words": 1580,
+      "arrival_words": 424,
+      "inputs": 98,
+      "controls_needed": 55,
+      "controls_not_offered": 1,
+      "tasks": [
+        {
+          "task": "contact-form",
+          "completed": true,
+          "failures": [],
+          "words": 116,
+          "arrival_words": 21,
+          "inputs": 6,
+          "controls_needed": 5,
+          "controls_not_offered": []
+        },
+        {
+          "task": "contact-accessibility",
+          "completed": true,
+          "failures": [],
+          "words": 41,
+          "arrival_words": 21,
+          "inputs": 3,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "news-exam-story",
+          "completed": true,
+          "failures": [],
+          "words": 37,
+          "arrival_words": 21,
+          "inputs": 2,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "news-chip-story",
+          "completed": true,
+          "failures": [],
+          "words": 35,
+          "arrival_words": 21,
+          "inputs": 2,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "shop-add-to-basket",
+          "completed": true,
+          "failures": [],
+          "words": 87,
+          "arrival_words": 20,
+          "inputs": 6,
+          "controls_needed": 3,
+          "controls_not_offered": []
+        },
+        {
+          "task": "checkout",
+          "completed": true,
+          "failures": [],
+          "words": 122,
+          "arrival_words": 17,
+          "inputs": 6,
+          "controls_needed": 6,
+          "controls_not_offered": []
+        },
+        {
+          "task": "settings-marketing-off",
+          "completed": true,
+          "failures": [],
+          "words": 85,
+          "arrival_words": 20,
+          "inputs": 6,
+          "controls_needed": 2,
+          "controls_not_offered": []
+        },
+        {
+          "task": "settings-delete-account",
+          "completed": true,
+          "failures": [],
+          "words": 47,
+          "arrival_words": 20,
+          "inputs": 4,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "faq-reset-password",
+          "completed": true,
+          "failures": [],
+          "words": 67,
+          "arrival_words": 22,
+          "inputs": 3,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "library-filter",
+          "completed": true,
+          "failures": [],
+          "words": 97,
+          "arrival_words": 23,
+          "inputs": 6,
+          "controls_needed": 3,
+          "controls_not_offered": []
+        },
+        {
+          "task": "library-next-page",
+          "completed": true,
+          "failures": [],
+          "words": 44,
+          "arrival_words": 23,
+          "inputs": 2,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "event-register",
+          "completed": true,
+          "failures": [],
+          "words": 121,
+          "arrival_words": 23,
+          "inputs": 6,
+          "controls_needed": 6,
+          "controls_not_offered": []
+        },
+        {
+          "task": "inbox-delete-one",
+          "completed": true,
+          "failures": [],
+          "words": 56,
+          "arrival_words": 21,
+          "inputs": 4,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "files-delete-budget",
+          "completed": true,
+          "failures": [],
+          "words": 54,
+          "arrival_words": 20,
+          "inputs": 7,
+          "controls_needed": 2,
+          "controls_not_offered": [
+            "Delete selected"
+          ]
+        },
+        {
+          "task": "bank-transfer",
+          "completed": true,
+          "failures": [],
+          "words": 91,
+          "arrival_words": 19,
+          "inputs": 6,
+          "controls_needed": 4,
+          "controls_not_offered": []
+        },
+        {
+          "task": "forum-reply",
+          "completed": true,
+          "failures": [],
+          "words": 100,
+          "arrival_words": 23,
+          "inputs": 6,
+          "controls_needed": 3,
+          "controls_not_offered": []
+        },
+        {
+          "task": "job-application",
+          "completed": true,
+          "failures": [],
+          "words": 136,
+          "arrival_words": 23,
+          "inputs": 6,
+          "controls_needed": 5,
+          "controls_not_offered": []
+        },
+        {
+          "task": "train-search",
+          "completed": true,
+          "failures": [],
+          "words": 95,
+          "arrival_words": 20,
+          "inputs": 6,
+          "controls_needed": 5,
+          "controls_not_offered": []
+        },
+        {
+          "task": "unsubscribe-all",
+          "completed": true,
+          "failures": [],
+          "words": 91,
+          "arrival_words": 22,
+          "inputs": 6,
+          "controls_needed": 2,
+          "controls_not_offered": []
+        },
+        {
+          "task": "cookies-reject-then-events",
+          "completed": true,
+          "failures": [],
+          "words": 58,
+          "arrival_words": 24,
+          "inputs": 5,
+          "controls_needed": 2,
+          "controls_not_offered": []
+        }
+      ]
+    },
+    "all": {
+      "completed": 20,
+      "words": 1580,
+      "arrival_words": 424,
+      "inputs": 98,
+      "controls_needed": 55,
+      "controls_not_offered": 1,
+      "tasks": [
+        {
+          "task": "contact-form",
+          "completed": true,
+          "failures": [],
+          "words": 116,
+          "arrival_words": 21,
+          "inputs": 6,
+          "controls_needed": 5,
+          "controls_not_offered": []
+        },
+        {
+          "task": "contact-accessibility",
+          "completed": true,
+          "failures": [],
+          "words": 41,
+          "arrival_words": 21,
+          "inputs": 3,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "news-exam-story",
+          "completed": true,
+          "failures": [],
+          "words": 37,
+          "arrival_words": 21,
+          "inputs": 2,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "news-chip-story",
+          "completed": true,
+          "failures": [],
+          "words": 35,
+          "arrival_words": 21,
+          "inputs": 2,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "shop-add-to-basket",
+          "completed": true,
+          "failures": [],
+          "words": 87,
+          "arrival_words": 20,
+          "inputs": 6,
+          "controls_needed": 3,
+          "controls_not_offered": []
+        },
+        {
+          "task": "checkout",
+          "completed": true,
+          "failures": [],
+          "words": 122,
+          "arrival_words": 17,
+          "inputs": 6,
+          "controls_needed": 6,
+          "controls_not_offered": []
+        },
+        {
+          "task": "settings-marketing-off",
+          "completed": true,
+          "failures": [],
+          "words": 85,
+          "arrival_words": 20,
+          "inputs": 6,
+          "controls_needed": 2,
+          "controls_not_offered": []
+        },
+        {
+          "task": "settings-delete-account",
+          "completed": true,
+          "failures": [],
+          "words": 47,
+          "arrival_words": 20,
+          "inputs": 4,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "faq-reset-password",
+          "completed": true,
+          "failures": [],
+          "words": 67,
+          "arrival_words": 22,
+          "inputs": 3,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "library-filter",
+          "completed": true,
+          "failures": [],
+          "words": 97,
+          "arrival_words": 23,
+          "inputs": 6,
+          "controls_needed": 3,
+          "controls_not_offered": []
+        },
+        {
+          "task": "library-next-page",
+          "completed": true,
+          "failures": [],
+          "words": 44,
+          "arrival_words": 23,
+          "inputs": 2,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "event-register",
+          "completed": true,
+          "failures": [],
+          "words": 121,
+          "arrival_words": 23,
+          "inputs": 6,
+          "controls_needed": 6,
+          "controls_not_offered": []
+        },
+        {
+          "task": "inbox-delete-one",
+          "completed": true,
+          "failures": [],
+          "words": 56,
+          "arrival_words": 21,
+          "inputs": 4,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "files-delete-budget",
+          "completed": true,
+          "failures": [],
+          "words": 54,
+          "arrival_words": 20,
+          "inputs": 7,
+          "controls_needed": 2,
+          "controls_not_offered": [
+            "Delete selected"
+          ]
+        },
+        {
+          "task": "bank-transfer",
+          "completed": true,
+          "failures": [],
+          "words": 91,
+          "arrival_words": 19,
+          "inputs": 6,
+          "controls_needed": 4,
+          "controls_not_offered": []
+        },
+        {
+          "task": "forum-reply",
+          "completed": true,
+          "failures": [],
+          "words": 100,
+          "arrival_words": 23,
+          "inputs": 6,
+          "controls_needed": 3,
+          "controls_not_offered": []
+        },
+        {
+          "task": "job-application",
+          "completed": true,
+          "failures": [],
+          "words": 136,
+          "arrival_words": 23,
+          "inputs": 6,
+          "controls_needed": 5,
+          "controls_not_offered": []
+        },
+        {
+          "task": "train-search",
+          "completed": true,
+          "failures": [],
+          "words": 95,
+          "arrival_words": 20,
+          "inputs": 6,
+          "controls_needed": 5,
+          "controls_not_offered": []
+        },
+        {
+          "task": "unsubscribe-all",
+          "completed": true,
+          "failures": [],
+          "words": 91,
+          "arrival_words": 22,
+          "inputs": 6,
+          "controls_needed": 2,
+          "controls_not_offered": []
+        },
+        {
+          "task": "cookies-reject-then-events",
+          "completed": true,
+          "failures": [],
+          "words": 58,
+          "arrival_words": 24,
+          "inputs": 5,
+          "controls_needed": 2,
+          "controls_not_offered": []
+        }
+      ]
+    },
+    "only goal_first, other words": {
+      "completed": 20,
+      "words": 2886,
+      "arrival_words": 424,
+      "inputs": 151,
+      "controls_needed": 55,
+      "controls_not_offered": 3,
+      "tasks": [
+        {
+          "task": "contact-form",
+          "completed": true,
+          "failures": [],
+          "words": 193,
+          "arrival_words": 21,
+          "inputs": 12,
+          "controls_needed": 5,
+          "controls_not_offered": []
+        },
+        {
+          "task": "contact-accessibility",
+          "completed": true,
+          "failures": [],
+          "words": 153,
+          "arrival_words": 21,
+          "inputs": 4,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "news-exam-story",
+          "completed": true,
+          "failures": [],
+          "words": 207,
+          "arrival_words": 21,
+          "inputs": 4,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "news-chip-story",
+          "completed": true,
+          "failures": [],
+          "words": 68,
+          "arrival_words": 21,
+          "inputs": 3,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "shop-add-to-basket",
+          "completed": true,
+          "failures": [],
+          "words": 126,
+          "arrival_words": 20,
+          "inputs": 8,
+          "controls_needed": 3,
+          "controls_not_offered": []
+        },
+        {
+          "task": "checkout",
+          "completed": true,
+          "failures": [],
+          "words": 278,
+          "arrival_words": 17,
+          "inputs": 15,
+          "controls_needed": 6,
+          "controls_not_offered": []
+        },
+        {
+          "task": "settings-marketing-off",
+          "completed": true,
+          "failures": [],
+          "words": 117,
+          "arrival_words": 20,
+          "inputs": 6,
+          "controls_needed": 2,
+          "controls_not_offered": []
+        },
+        {
+          "task": "settings-delete-account",
+          "completed": true,
+          "failures": [],
+          "words": 69,
+          "arrival_words": 20,
+          "inputs": 4,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "faq-reset-password",
+          "completed": true,
+          "failures": [],
+          "words": 76,
+          "arrival_words": 22,
+          "inputs": 3,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "library-filter",
+          "completed": true,
+          "failures": [],
+          "words": 138,
+          "arrival_words": 23,
+          "inputs": 8,
+          "controls_needed": 3,
+          "controls_not_offered": []
+        },
+        {
+          "task": "library-next-page",
+          "completed": true,
+          "failures": [],
+          "words": 106,
+          "arrival_words": 23,
+          "inputs": 4,
+          "controls_needed": 1,
+          "controls_not_offered": [
+            "Next page"
+          ]
+        },
+        {
+          "task": "event-register",
+          "completed": true,
+          "failures": [],
+          "words": 220,
+          "arrival_words": 23,
+          "inputs": 14,
+          "controls_needed": 6,
+          "controls_not_offered": []
+        },
+        {
+          "task": "inbox-delete-one",
+          "completed": true,
+          "failures": [],
+          "words": 80,
+          "arrival_words": 21,
+          "inputs": 4,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "files-delete-budget",
+          "completed": true,
+          "failures": [],
+          "words": 87,
+          "arrival_words": 20,
+          "inputs": 7,
+          "controls_needed": 2,
+          "controls_not_offered": [
+            "Delete selected"
+          ]
+        },
+        {
+          "task": "bank-transfer",
+          "completed": true,
+          "failures": [],
+          "words": 149,
+          "arrival_words": 19,
+          "inputs": 10,
+          "controls_needed": 4,
+          "controls_not_offered": []
+        },
+        {
+          "task": "forum-reply",
+          "completed": true,
+          "failures": [],
+          "words": 146,
+          "arrival_words": 23,
+          "inputs": 8,
+          "controls_needed": 3,
+          "controls_not_offered": []
+        },
+        {
+          "task": "job-application",
+          "completed": true,
+          "failures": [],
+          "words": 213,
+          "arrival_words": 23,
+          "inputs": 12,
+          "controls_needed": 5,
+          "controls_not_offered": []
+        },
+        {
+          "task": "train-search",
+          "completed": true,
+          "failures": [],
+          "words": 242,
+          "arrival_words": 20,
+          "inputs": 13,
+          "controls_needed": 5,
+          "controls_not_offered": []
+        },
+        {
+          "task": "unsubscribe-all",
+          "completed": true,
+          "failures": [],
+          "words": 124,
+          "arrival_words": 22,
+          "inputs": 6,
+          "controls_needed": 2,
+          "controls_not_offered": []
+        },
+        {
+          "task": "cookies-reject-then-events",
+          "completed": true,
+          "failures": [],
+          "words": 94,
+          "arrival_words": 24,
+          "inputs": 6,
+          "controls_needed": 2,
+          "controls_not_offered": [
+            "Events"
+          ]
+        }
+      ]
+    },
+    "all, other words": {
+      "completed": 20,
+      "words": 2104,
+      "arrival_words": 424,
+      "inputs": 107,
+      "controls_needed": 55,
+      "controls_not_offered": 3,
+      "tasks": [
+        {
+          "task": "contact-form",
+          "completed": true,
+          "failures": [],
+          "words": 116,
+          "arrival_words": 21,
+          "inputs": 6,
+          "controls_needed": 5,
+          "controls_not_offered": []
+        },
+        {
+          "task": "contact-accessibility",
+          "completed": true,
+          "failures": [],
+          "words": 146,
+          "arrival_words": 21,
+          "inputs": 4,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "news-exam-story",
+          "completed": true,
+          "failures": [],
+          "words": 211,
+          "arrival_words": 21,
+          "inputs": 4,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "news-chip-story",
+          "completed": true,
+          "failures": [],
+          "words": 61,
+          "arrival_words": 21,
+          "inputs": 3,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "shop-add-to-basket",
+          "completed": true,
+          "failures": [],
+          "words": 87,
+          "arrival_words": 20,
+          "inputs": 6,
+          "controls_needed": 3,
+          "controls_not_offered": []
+        },
+        {
+          "task": "checkout",
+          "completed": true,
+          "failures": [],
+          "words": 182,
+          "arrival_words": 17,
+          "inputs": 7,
+          "controls_needed": 6,
+          "controls_not_offered": []
+        },
+        {
+          "task": "settings-marketing-off",
+          "completed": true,
+          "failures": [],
+          "words": 85,
+          "arrival_words": 20,
+          "inputs": 6,
+          "controls_needed": 2,
+          "controls_not_offered": []
+        },
+        {
+          "task": "settings-delete-account",
+          "completed": true,
+          "failures": [],
+          "words": 47,
+          "arrival_words": 20,
+          "inputs": 4,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "faq-reset-password",
+          "completed": true,
+          "failures": [],
+          "words": 67,
+          "arrival_words": 22,
+          "inputs": 3,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "library-filter",
+          "completed": true,
+          "failures": [],
+          "words": 97,
+          "arrival_words": 23,
+          "inputs": 6,
+          "controls_needed": 3,
+          "controls_not_offered": []
+        },
+        {
+          "task": "library-next-page",
+          "completed": true,
+          "failures": [],
+          "words": 99,
+          "arrival_words": 23,
+          "inputs": 4,
+          "controls_needed": 1,
+          "controls_not_offered": [
+            "Next page"
+          ]
+        },
+        {
+          "task": "event-register",
+          "completed": true,
+          "failures": [],
+          "words": 126,
+          "arrival_words": 23,
+          "inputs": 6,
+          "controls_needed": 6,
+          "controls_not_offered": []
+        },
+        {
+          "task": "inbox-delete-one",
+          "completed": true,
+          "failures": [],
+          "words": 56,
+          "arrival_words": 21,
+          "inputs": 4,
+          "controls_needed": 1,
+          "controls_not_offered": []
+        },
+        {
+          "task": "files-delete-budget",
+          "completed": true,
+          "failures": [],
+          "words": 54,
+          "arrival_words": 20,
+          "inputs": 7,
+          "controls_needed": 2,
+          "controls_not_offered": [
+            "Delete selected"
+          ]
+        },
+        {
+          "task": "bank-transfer",
+          "completed": true,
+          "failures": [],
+          "words": 91,
+          "arrival_words": 19,
+          "inputs": 6,
+          "controls_needed": 4,
+          "controls_not_offered": []
+        },
+        {
+          "task": "forum-reply",
+          "completed": true,
+          "failures": [],
+          "words": 100,
+          "arrival_words": 23,
+          "inputs": 6,
+          "controls_needed": 3,
+          "controls_not_offered": []
+        },
+        {
+          "task": "job-application",
+          "completed": true,
+          "failures": [],
+          "words": 136,
+          "arrival_words": 23,
+          "inputs": 6,
+          "controls_needed": 5,
+          "controls_not_offered": []
+        },
+        {
+          "task": "train-search",
+          "completed": true,
+          "failures": [],
+          "words": 172,
+          "arrival_words": 20,
+          "inputs": 7,
+          "controls_needed": 5,
+          "controls_not_offered": []
+        },
+        {
+          "task": "unsubscribe-all",
+          "completed": true,
+          "failures": [],
+          "words": 91,
+          "arrival_words": 22,
+          "inputs": 6,
+          "controls_needed": 2,
+          "controls_not_offered": []
+        },
+        {
+          "task": "cookies-reject-then-events",
+          "completed": true,
+          "failures": [],
+          "words": 80,
+          "arrival_words": 24,
+          "inputs": 6,
+          "controls_needed": 2,
+          "controls_not_offered": [
+            "Events"
+          ]
+        }
+      ]
+    }
+  },
+  "live_page": {
+    "full summary each time": {
+      "events": 10,
+      "words": 712,
+      "announcements_heard": 4,
+      "announcements_made": 4,
+      "times_each_was_heard": [
+        2,
+        6,
+        3,
+        1
+      ]
+    },
+    "changes only": {
+      "events": 10,
+      "words": 94,
+      "announcements_heard": 4,
+      "announcements_made": 4,
+      "times_each_was_heard": [
+        1,
+        1,
+        1,
+        1
+      ]
+    }
+  },
+  "repeated_controls": {
+    "without places": {
+      "tasks": 4,
+      "completed": 0,
+      "words": 235,
+      "inputs": 8,
+      "failures": [
+        "'click Edit for Work address' did not propose 'Edit': Several controls match 'edit for work address': 1, button 'Edit' in main; 2, button 'Edit' in main; 3, button 'Edit' in main. Say the number.",
+        "'click Remove for Parents' did not propose 'Remove': Several controls match 'remove for parents': 1, button 'Remove' in main; 2, button 'Remove' in main; 3, button 'Remove' in main. Say the number.",
+        "'open Track for Walking socks' did not propose 'Track': Several controls match 'track for walking socks': 1, link 'Track' in main; 2, link 'Track' in main; 3, link 'Track' in main. Say the number.",
+        "'click Return for Rain jacket' did not propose 'Return': Several controls match 'return for rain jacket': 1, button 'Return' in main; 2, button 'Return' in main; 3, button 'Return' in main. Say the number."
+      ]
+    },
+    "all": {
+      "tasks": 4,
+      "completed": 4,
+      "words": 212,
+      "inputs": 13,
+      "failures": []
+    }
+  }
+}

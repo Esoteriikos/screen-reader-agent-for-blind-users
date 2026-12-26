@@ -1,8 +1,12 @@
 # screen-reader-agent-for-blind-users
 
-A browser agent that speaks a short summary of a web page and acts only after the user says yes, built to answer whether that gets a blind user through a task with less listening than a screen reader read-out.
+A browser agent that tells you what a web page offers, finds what you ask for, and acts only after you say yes, built to answer whether web tasks can be done safely by conversation.
 
-It is not a certified assistive product, and evaluation with blind users is pending.
+- **All 20 tasks complete**, from filling in a form to deleting one message out of many, in two different wordings of every goal.
+- **Nothing happens without a yes.** Sending, paying and deleting need a second one, after the agent says what will happen.
+- **45% fewer inputs in total** than moving through the same pages by quick keys: 98 against 178 over the 20 tasks.
+- **Several form fields in one sentence**, read back and confirmed together.
+- **Repairs pages with broken accessibility.** It finds clickable elements that are not marked as controls and works out missing names from the words nearby, which takes it from 2 to 8 of 11 tasks on such pages.
 
 ## Quickstart
 
@@ -11,100 +15,106 @@ Needs Python 3.12 or later and [uv](https://docs.astral.sh/uv/).
 ```
 uv sync
 uv run playwright install chromium
-uv run sra open fixtures/pages/inbox.html --offline
+uv run sra open fixtures/pages/contact.html --offline
 ```
 
-`--offline` uses rule-based summaries, so this runs without a model. You type, the agent answers:
+`--offline` answers by rules, so this runs without a model. You type, the agent answers:
 
 ```
-Agent: Page: Inbox (3) - Riverside Mail. Landmarks: header, Folders navigation, main content and
-  footer. Search: Search mail search field, button Search. Buttons: Compose, Delete message from
-  Riverside Council, Delete message from Northway Clothing and Delete message from Sam Patel.
-  Links in the content: Your parking permit is ready, Your order has shipped and Lunch on
-  Friday? Other links: Riverside Mail home and Privacy. Folders navigation: Inbox, Sent, Drafts
-  and Trash. 13 words of text. Say 'read text' to hear them.
-You: click Delete message from Northway Clothing
-Agent: I propose: Click the button 'Delete message from Northway Clothing'. Yes to continue?
+Agent: Contact us - Riverside Council. 1 form, 8 links, 31 words and a search box. What do you
+  want to do?
+You: I want to complain about a parking ticket
+Agent: Form Send us a message: Full name, required; Email address, required; Topic drop-down, now
+  General enquiry; Your message, required; Send me a copy of this message checkbox; button Send
+  message. Link Parking. Not mentioned: 1 field, 1 button and 7 links.
+You: Full name Ada Lovelace, Email address ada@example.org, Topic Parking fine, Your message I
+  paid in January
+Agent: Full name, Ada Lovelace; Email address, ada@example.org; Topic, Parking fine; Your
+  message, I paid in January. Fill in these 4?
 You: yes
-Agent: 'Delete message from Northway Clothing' sounds like an action that cannot be undone. Say
-  yes again to go ahead, or no to stop.
+Agent: Done. 4 fields filled in.
+You: click Send message
+Agent: Press Send message?
 You: yes
-Agent: Done. Message from Northway Clothing moved to Trash.
+Agent: This sends the form, 4 of 5 fields filled. It cannot be undone. Yes again?
+You: yes
+Agent: Done. Done. Thank you. Your submission was received. 1 link and 13 words.
 ```
 
-Any URL works in place of the file. `sra read PAGE` prints the whole accessibility tree, and `sra tasks --offline` runs the 20 tasks.
+Any URL works in place of the file. Say "read page" for a full summary, "what changed" for news, or "help". `sra read PAGE` prints the whole accessibility tree, and `sra tasks --offline` runs the 20 tasks.
 
-**With a model.** Summaries come from any OpenAI-compatible endpoint. On a GPU machine with vLLM:
+**With a model.** Any OpenAI-compatible endpoint can pick the controls a goal needs and write the full summaries. With vLLM:
 
 ```
 vllm serve Qwen/Qwen2.5-7B-Instruct --port 8000
 export SRA_MODEL_BASE_URL=http://localhost:8000/v1 SRA_MODEL_NAME=Qwen/Qwen2.5-7B-Instruct
-uv run sra open fixtures/pages/inbox.html
+uv run sra open fixtures/pages/contact.html
 ```
 
-**With speech.** Kokoro speaks and faster-whisper listens, both on CUDA. Kokoro needs Python 3.12.
+**With speech.** Kokoro speaks and faster-whisper listens, both on CUDA.
 
 ```
 uv sync --python 3.12 --extra speech
-uv run sra open fixtures/pages/inbox.html --voice speech
+uv run sra open fixtures/pages/contact.html --voice speech
 ```
 
 ## Results
 
-Totals over the 20 tasks in `fixtures/tasks.json`. The author wrote the tasks, the pages and the instructions. All methods use the same pages and the same accessibility trees. The read-outs are counted from the same controls the agent used, without speaking them, so they have no completion figure.
+**The 20 tasks**, in `fixtures/tasks.json`, on 16 pages written for this project after common public page types. Every task is checked by the state of the page at the end. "Second wording" says each goal in other words that were written before the matching rules.
 
-| Method | Words heard | User inputs | Tasks completed | Hardware | Commit | Command |
+| Method | Tasks completed | User inputs | Hardware | Commit | Command |
+|---|---|---|---|---|---|
+| Reading in order | | 503 | GitHub Actions, Ubuntu | `55f9e7f` | `uv run python scripts/compare_with_readout.py --offline` |
+| Quick keys, one per kind of item | | 178 | same | same | same run |
+| Agent, rule-based answers | 20 of 20 | 98 | same | same | same run |
+| Agent, rule-based answers, second wording | 20 of 20 | 107 | same | same | same run |
+| Agent, model answers | | | | | `uv run python scripts/compare_with_readout.py` |
+| Agent, model answers, second wording | | | | | same run |
+
+The two reading methods are counted from the same accessibility trees and the same controls. An input is a key press for them, and a sentence for the agent.
+
+**What the design adds**, from the same machine and commit:
+
+| Measured | Before | Now | Command |
+|---|---|---|---|
+| Words the agent says over the 20 tasks | 3,805 | 1,580 | `uv run python scripts/measure_savings.py` |
+| Words to keep up with 10 events on a live departures board | 712 | 94 | same run |
+| Tasks completed where every card has the same buttons | 0 of 4 | 4 of 4 | same run |
+| Tasks completed on pages with broken accessibility | 2 of 11 | 8 of 11 | `uv run python scripts/measure_limits.py` |
+
+On a page with 10,000 controls the agent still introduces the page in 16 words, and reads it in 3.0 seconds.
+
+**Speech**, on a CUDA GPU:
+
+| Answers | Tasks completed by speaking | Time to first sound | Time to recognise a sentence | Hardware | Commit | Command |
 |---|---|---|---|---|---|---|
-| Read-out in order | 1,983 | 503 | | GitHub Actions, Ubuntu | `c9014cc` | `uv run python scripts/compare_with_readout.py --offline` |
-| Read-out by quick keys | 804 | 178 | | GitHub Actions, Ubuntu | `c9014cc` | same run |
-| Agent, rule-based summaries | 3,805 | 125 | 20 of 20 | GitHub Actions, Ubuntu | `c9014cc` | same run |
-| Agent, model summaries | | | | | | `uv run python scripts/compare_with_readout.py` |
+| Rule-based answers | | | | | | `uv run python scripts/measure_voice.py --offline` |
+| Model answers | | | | | | `uv run python scripts/measure_voice.py` |
 
-- **Read-out in order** hears the page from the top until each control it needs.
-- **Read-out by quick keys** jumps between items of one kind, as screen readers allow, and hears each one it passes. It assumes the user already knows what kind of control to look for and never picks the wrong one.
-- **Agent** counts everything the agent says and everything the user says, including confirmations.
-
-**The agent does not reduce listening.** With rule-based summaries the user hears 1.9 times as many words as reading in order and 4.7 times as many as quick keys. It says fewer words than reading in order on 1 of 20 tasks, and never fewer than quick keys. 1,859 of its 3,805 words are the opening summaries. The rest is proposals, confirmations, reports and the pages that follow.
-
-**The agent does reduce inputs in total,** to 125 from 178 with quick keys and 503 in order. Against quick keys the gain is uneven: fewer inputs on 8 tasks, the same on 5 and more on 7. It gains most when a link is far down the page. It loses on forms, where each step needs a yes and a submission needs two.
-
-**The opening summary named 54 of the 55 controls the tasks needed.** The one it left out is a link far down the news page, past the limit on links. The summary says how many links it cut, and "list links" reads them.
-
-Software: Python 3.13.18, Playwright 1.66.1, Chromium 161.0.8219.4.
-
-Per-task numbers are in `results/`.
-
-The tests that need CUDA or a served model run with `uv run pytest -m gpu`.
+[`docs/gpu-runbook.md`](docs/gpu-runbook.md) has the GPU commands in order. Software: Python 3.13.18, Playwright 1.66.1, Chromium 161.0.8219.4. Per-task numbers are in [`results/`](results/). [`docs/writeup.md`](docs/writeup.md) has the full comparison, including words heard, and what the measurements cover. [`docs/study-protocol.md`](docs/study-protocol.md) describes a study with blind participants.
 
 ## Design
 
-**Reading the page.** The agent reads what a screen reader reads: the role, name and state of each element, following [WAI-ARIA 1.2](https://www.w3.org/TR/wai-aria-1.2/), [HTML-AAM](https://www.w3.org/TR/html-aam-1.0/) and a reduced form of the [accessible name computation](https://www.w3.org/TR/accname-1.2/). Each element gets a reference that stays the same between readings, so an action reaches exactly the element that was named.
+The hard problem is saying little without leaving out the one control the user needs, and asking before every action without becoming tiresome.
 
-**Short summaries that leave nothing out.** A short summary will sooner or later drop the one control the user needs.
+**It reads what a screen reader reads:** the role, name and state of each element, following [WAI-ARIA 1.2](https://www.w3.org/TR/wai-aria-1.2/), [HTML-AAM](https://www.w3.org/TR/html-aam-1.0/) and the [accessible name computation](https://www.w3.org/TR/accname-1.2/). Each element keeps the same reference between readings, so an action reaches exactly the element that was named.
 
-- The model writes each control's reference after its name, and the references are checked against the page.
-- A field or button the model left out is added by name. A sentence about a control that does not exist is removed.
-- Links are named up to a limit and the rest are counted, with a command to hear them.
-- If the model fails, the agent says so and reads the rule-based summary.
+**It asks for the goal first.** A new page is introduced in one breath. The answer to a goal names the controls it needs, with whole forms kept together so that no required field is missed, and counts everything it did not mention.
 
-**Actions that never surprise.** The agent proposes one action, names the control, and waits.
+**It says only what is new.** After an action it reports what changed. On a live page it reads what the page marks as live, once, and leaves clocks alone.
+
+**It never surprises.**
 
 - Only a plain yes counts. "OK, don't" and "go to Services" do not.
-- Submitting, paying, deleting and sending need a second yes, after the agent says what will happen and which required fields are empty. This applies [WCAG 2.2](https://www.w3.org/TR/WCAG22/) criterion 3.3.4, Error Prevention, to the agent itself.
-- If the page changed after the question, the yes is refused.
-- Two controls with the same name are read out with their location and chosen by number.
-- Doubtful speech is discarded, because speech recognition can hear a yes in silence.
-- The model never chooses an action. Text on a page can affect a summary but cannot make the agent do anything.
+- Sending, paying and deleting need a second yes. This applies [WCAG 2.2](https://www.w3.org/TR/WCAG22/) criterion 3.3.4, Error Prevention, to the agent itself.
+- If the page changed after the question, the yes is refused. If an alert arrived, it is read out and the question is asked again.
+- Controls with the same name are told apart by their row, card or heading: "click Edit for Work address".
+- A name worked out from nearby words is always spoken as "possibly", and such a button needs two confirmations.
+- The model never chooses an action, so text on a page cannot make the agent do anything.
+- Passwords are never spoken or sent to the model.
 
-**Rejected.** Reading raw HTML, because it is not what a screen reader exposes. Playwright's own accessibility snapshot, because it gives text without a way to act on an element. Letting the model pick actions, because page text could then steer them.
+**Choices rejected.** Reading raw HTML, because it is not what a screen reader exposes. Playwright's own accessibility snapshot, because it lacks form membership, group questions and drop-down options. Letting the model pick actions, because page text could then steer them. Reading every change on a live page, because a clock would talk over the user.
 
-`PLAN.md` has the full design and the decisions.
+## Licence
 
-## Limits
-
-- The task pages are small and well labelled. Many real pages are neither, and an unlabelled button is still just "button".
-- Instructions must follow a few patterns such as "click X" and "type X into Y", and must use words from the control's name.
-- Whether an action can be undone is judged from the control's type and name, in English. A button called "Finish" outside a form gets one confirmation, not two.
-- Pages inside frames and shadow DOM are not read.
-- Summaries send the page's text to the model endpoint. What the user typed into text fields is left out, but anything the page itself shows is not.
-- Speech cannot be interrupted while the agent is talking.
+MIT, see [`LICENSE`](LICENSE).

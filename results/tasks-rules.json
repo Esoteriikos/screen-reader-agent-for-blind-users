@@ -1,417 +1,584 @@
 {
   "command": "uv run python scripts/compare_with_readout.py --offline",
-  "commit": "c9014cc47664c89590416ca679123dc2dd5c10ff",
-  "summaries": "rules",
-  "model": null,
-  "source": "fixtures/tasks.json: tasks, pages and instructions written by the author",
+  "commit": "55f9e7fc85037e1340cc4863041547e441b8d016",
+  "source": "fixtures: tasks, pages and instructions written by the author",
+  "machine": {
+    "processors": 4,
+    "architecture": "x86_64"
+  },
   "software": {
     "os": "Linux-7.0.0-1024-azure-x86_64-with-glibc2.43",
     "python": "3.13.18",
     "playwright": "1.66.1",
     "chromium": "161.0.8219.4"
   },
+  "summaries": "rules",
+  "model": null,
   "totals": {
     "tasks": 20,
     "completed": 20,
     "controls_needed": 55,
-    "controls_not_in_summary": 1,
+    "controls_not_offered": {
+      "agent_full_summary": 1,
+      "agent": 1,
+      "agent_other_words": 3
+    },
     "words": {
       "readout": 1983,
       "quick_keys": 804,
-      "agent": 3805
+      "agent_full_summary": 3805,
+      "agent": 1580,
+      "agent_other_words": 2104
     },
-    "agent_first_summary_words": 1859,
     "inputs": {
       "readout": 503,
       "quick_keys": 178,
-      "agent": 125
+      "agent_full_summary": 125,
+      "agent": 98,
+      "agent_other_words": 107
     },
-    "tasks_where_agent_says_fewer_words_than": {
-      "readout": 1,
-      "quick_keys": 0
+    "tasks_where_agent_is_lower_than": {
+      "readout, words": 10,
+      "readout, inputs": 20,
+      "quick_keys, words": 3,
+      "quick_keys, inputs": 11
+    },
+    "tasks_where_agent_is_higher_than": {
+      "readout, words": 10,
+      "readout, inputs": 0,
+      "quick_keys, words": 17,
+      "quick_keys, inputs": 4
     }
   },
   "tasks": [
     {
       "task": "contact-form",
       "completed": true,
-      "failures": [],
+      "failures": {},
       "words": {
         "readout": 118,
         "quick_keys": 42,
-        "agent": 257
+        "agent_full_summary": 257,
+        "agent": 116,
+        "agent_other_words": 116
       },
       "inputs": {
         "readout": 28,
         "quick_keys": 11,
-        "agent": 11
+        "agent_full_summary": 11,
+        "agent": 6,
+        "agent_other_words": 6
       },
-      "agent_first_summary_words": 103,
       "controls_needed": 5,
-      "controls_not_in_summary": [],
+      "controls_not_offered": {
+        "agent_full_summary": [],
+        "agent": [],
+        "agent_other_words": []
+      },
       "model_failures": 0
     },
     {
       "task": "contact-accessibility",
       "completed": true,
-      "failures": [],
+      "failures": {},
       "words": {
         "readout": 148,
         "quick_keys": 38,
-        "agent": 130
+        "agent_full_summary": 130,
+        "agent": 41,
+        "agent_other_words": 146
       },
       "inputs": {
         "readout": 31,
         "quick_keys": 9,
-        "agent": 2
+        "agent_full_summary": 2,
+        "agent": 3,
+        "agent_other_words": 4
       },
-      "agent_first_summary_words": 103,
       "controls_needed": 1,
-      "controls_not_in_summary": [],
+      "controls_not_offered": {
+        "agent_full_summary": [],
+        "agent": [],
+        "agent_other_words": []
+      },
       "model_failures": 0
     },
     {
       "task": "news-exam-story",
       "completed": true,
-      "failures": [],
+      "failures": {},
       "words": {
         "readout": 142,
         "quick_keys": 84,
-        "agent": 184
+        "agent_full_summary": 184,
+        "agent": 37,
+        "agent_other_words": 211
       },
       "inputs": {
         "readout": 32,
         "quick_keys": 18,
-        "agent": 2
+        "agent_full_summary": 2,
+        "agent": 2,
+        "agent_other_words": 4
       },
-      "agent_first_summary_words": 149,
       "controls_needed": 1,
-      "controls_not_in_summary": [],
+      "controls_not_offered": {
+        "agent_full_summary": [],
+        "agent": [],
+        "agent_other_words": []
+      },
       "model_failures": 0
     },
     {
       "task": "news-chip-story",
       "completed": true,
-      "failures": [],
+      "failures": {},
       "words": {
         "readout": 216,
         "quick_keys": 131,
-        "agent": 295
+        "agent_full_summary": 295,
+        "agent": 35,
+        "agent_other_words": 61
       },
       "inputs": {
         "readout": 49,
         "quick_keys": 26,
-        "agent": 3
+        "agent_full_summary": 3,
+        "agent": 2,
+        "agent_other_words": 3
       },
-      "agent_first_summary_words": 149,
       "controls_needed": 1,
-      "controls_not_in_summary": [
-        "Chip shortage eases for carmakers"
-      ],
+      "controls_not_offered": {
+        "agent_full_summary": [
+          "Chip shortage eases for carmakers"
+        ],
+        "agent": [],
+        "agent_other_words": []
+      },
       "model_failures": 0
     },
     {
       "task": "shop-add-to-basket",
       "completed": true,
-      "failures": [],
+      "failures": {},
       "words": {
         "readout": 82,
         "quick_keys": 32,
-        "agent": 185
+        "agent_full_summary": 185,
+        "agent": 87,
+        "agent_other_words": 87
       },
       "inputs": {
         "readout": 24,
         "quick_keys": 6,
-        "agent": 7
+        "agent_full_summary": 7,
+        "agent": 6,
+        "agent_other_words": 6
       },
-      "agent_first_summary_words": 104,
       "controls_needed": 3,
-      "controls_not_in_summary": [],
+      "controls_not_offered": {
+        "agent_full_summary": [],
+        "agent": [],
+        "agent_other_words": []
+      },
       "model_failures": 0
     },
     {
       "task": "checkout",
       "completed": true,
-      "failures": [],
+      "failures": {},
       "words": {
         "readout": 97,
         "quick_keys": 44,
-        "agent": 268
+        "agent_full_summary": 268,
+        "agent": 122,
+        "agent_other_words": 182
       },
       "inputs": {
         "readout": 29,
         "quick_keys": 13,
-        "agent": 13
+        "agent_full_summary": 13,
+        "agent": 6,
+        "agent_other_words": 7
       },
-      "agent_first_summary_words": 89,
       "controls_needed": 6,
-      "controls_not_in_summary": [],
+      "controls_not_offered": {
+        "agent_full_summary": [],
+        "agent": [],
+        "agent_other_words": []
+      },
       "model_failures": 0
     },
     {
       "task": "settings-marketing-off",
       "completed": true,
-      "failures": [],
+      "failures": {},
       "words": {
         "readout": 63,
         "quick_keys": 22,
-        "agent": 156
+        "agent_full_summary": 156,
+        "agent": 85,
+        "agent_other_words": 85
       },
       "inputs": {
         "readout": 18,
         "quick_keys": 5,
-        "agent": 5
+        "agent_full_summary": 5,
+        "agent": 6,
+        "agent_other_words": 6
       },
-      "agent_first_summary_words": 73,
       "controls_needed": 2,
-      "controls_not_in_summary": [],
+      "controls_not_offered": {
+        "agent_full_summary": [],
+        "agent": [],
+        "agent_other_words": []
+      },
       "model_failures": 0
     },
     {
       "task": "settings-delete-account",
       "completed": true,
-      "failures": [],
+      "failures": {},
       "words": {
         "readout": 80,
         "quick_keys": 16,
-        "agent": 109
+        "agent_full_summary": 109,
+        "agent": 47,
+        "agent_other_words": 47
       },
       "inputs": {
         "readout": 20,
         "quick_keys": 3,
-        "agent": 3
+        "agent_full_summary": 3,
+        "agent": 4,
+        "agent_other_words": 4
       },
-      "agent_first_summary_words": 73,
       "controls_needed": 1,
-      "controls_not_in_summary": [],
+      "controls_not_offered": {
+        "agent_full_summary": [],
+        "agent": [],
+        "agent_other_words": []
+      },
       "model_failures": 0
     },
     {
       "task": "faq-reset-password",
       "completed": true,
-      "failures": [],
+      "failures": {},
       "words": {
         "readout": 86,
         "quick_keys": 43,
-        "agent": 109
+        "agent_full_summary": 109,
+        "agent": 67,
+        "agent_other_words": 67
       },
       "inputs": {
         "readout": 14,
         "quick_keys": 3,
-        "agent": 2
+        "agent_full_summary": 2,
+        "agent": 3,
+        "agent_other_words": 3
       },
-      "agent_first_summary_words": 70,
       "controls_needed": 1,
-      "controls_not_in_summary": [],
+      "controls_not_offered": {
+        "agent_full_summary": [],
+        "agent": [],
+        "agent_other_words": []
+      },
       "model_failures": 0
     },
     {
       "task": "library-filter",
       "completed": true,
-      "failures": [],
+      "failures": {},
       "words": {
         "readout": 65,
         "quick_keys": 25,
-        "agent": 205
+        "agent_full_summary": 205,
+        "agent": 97,
+        "agent_other_words": 97
       },
       "inputs": {
         "readout": 18,
         "quick_keys": 6,
-        "agent": 7
+        "agent_full_summary": 7,
+        "agent": 6,
+        "agent_other_words": 6
       },
-      "agent_first_summary_words": 100,
       "controls_needed": 3,
-      "controls_not_in_summary": [],
+      "controls_not_offered": {
+        "agent_full_summary": [],
+        "agent": [],
+        "agent_other_words": []
+      },
       "model_failures": 0
     },
     {
       "task": "library-next-page",
       "completed": true,
-      "failures": [],
+      "failures": {},
       "words": {
         "readout": 135,
         "quick_keys": 57,
-        "agent": 211
+        "agent_full_summary": 211,
+        "agent": 44,
+        "agent_other_words": 99
       },
       "inputs": {
         "readout": 34,
         "quick_keys": 11,
-        "agent": 2
+        "agent_full_summary": 2,
+        "agent": 2,
+        "agent_other_words": 4
       },
-      "agent_first_summary_words": 100,
       "controls_needed": 1,
-      "controls_not_in_summary": [],
+      "controls_not_offered": {
+        "agent_full_summary": [],
+        "agent": [],
+        "agent_other_words": [
+          "Next page"
+        ]
+      },
       "model_failures": 0
     },
     {
       "task": "event-register",
       "completed": true,
-      "failures": [],
+      "failures": {},
       "words": {
         "readout": 77,
         "quick_keys": 46,
-        "agent": 272
+        "agent_full_summary": 272,
+        "agent": 121,
+        "agent_other_words": 126
       },
       "inputs": {
         "readout": 20,
         "quick_keys": 13,
-        "agent": 13
+        "agent_full_summary": 13,
+        "agent": 6,
+        "agent_other_words": 6
       },
-      "agent_first_summary_words": 93,
       "controls_needed": 6,
-      "controls_not_in_summary": [],
+      "controls_not_offered": {
+        "agent_full_summary": [],
+        "agent": [],
+        "agent_other_words": []
+      },
       "model_failures": 0
     },
     {
       "task": "inbox-delete-one",
       "completed": true,
-      "failures": [],
+      "failures": {},
       "words": {
         "readout": 83,
         "quick_keys": 29,
-        "agent": 124
+        "agent_full_summary": 124,
+        "agent": 56,
+        "agent_other_words": 56
       },
       "inputs": {
         "readout": 25,
         "quick_keys": 5,
-        "agent": 3
+        "agent_full_summary": 3,
+        "agent": 4,
+        "agent_other_words": 4
       },
-      "agent_first_summary_words": 80,
       "controls_needed": 1,
-      "controls_not_in_summary": [],
+      "controls_not_offered": {
+        "agent_full_summary": [],
+        "agent": [],
+        "agent_other_words": []
+      },
       "model_failures": 0
     },
     {
       "task": "files-delete-budget",
       "completed": true,
-      "failures": [],
+      "failures": {},
       "words": {
         "readout": 105,
         "quick_keys": 26,
-        "agent": 117
+        "agent_full_summary": 117,
+        "agent": 54,
+        "agent_other_words": 54
       },
       "inputs": {
         "readout": 37,
         "quick_keys": 6,
-        "agent": 5
+        "agent_full_summary": 5,
+        "agent": 7,
+        "agent_other_words": 7
       },
-      "agent_first_summary_words": 68,
       "controls_needed": 2,
-      "controls_not_in_summary": [],
+      "controls_not_offered": {
+        "agent_full_summary": [],
+        "agent": [
+          "Delete selected"
+        ],
+        "agent_other_words": [
+          "Delete selected"
+        ]
+      },
       "model_failures": 0
     },
     {
       "task": "bank-transfer",
       "completed": true,
-      "failures": [],
+      "failures": {},
       "words": {
         "readout": 68,
         "quick_keys": 34,
-        "agent": 195
+        "agent_full_summary": 195,
+        "agent": 91,
+        "agent_other_words": 91
       },
       "inputs": {
         "readout": 20,
         "quick_keys": 8,
-        "agent": 9
+        "agent_full_summary": 9,
+        "agent": 6,
+        "agent_other_words": 6
       },
-      "agent_first_summary_words": 68,
       "controls_needed": 4,
-      "controls_not_in_summary": [],
+      "controls_not_offered": {
+        "agent_full_summary": [],
+        "agent": [],
+        "agent_other_words": []
+      },
       "model_failures": 0
     },
     {
       "task": "forum-reply",
       "completed": true,
-      "failures": [],
+      "failures": {},
       "words": {
         "readout": 133,
         "quick_keys": 30,
-        "agent": 209
+        "agent_full_summary": 209,
+        "agent": 100,
+        "agent_other_words": 100
       },
       "inputs": {
         "readout": 29,
         "quick_keys": 6,
-        "agent": 7
+        "agent_full_summary": 7,
+        "agent": 6,
+        "agent_other_words": 6
       },
-      "agent_first_summary_words": 94,
       "controls_needed": 3,
-      "controls_not_in_summary": [],
+      "controls_not_offered": {
+        "agent_full_summary": [],
+        "agent": [],
+        "agent_other_words": []
+      },
       "model_failures": 0
     },
     {
       "task": "job-application",
       "completed": true,
-      "failures": [],
+      "failures": {},
       "words": {
         "readout": 97,
         "quick_keys": 32,
-        "agent": 259
+        "agent_full_summary": 259,
+        "agent": 136,
+        "agent_other_words": 136
       },
       "inputs": {
         "readout": 26,
         "quick_keys": 10,
-        "agent": 11
+        "agent_full_summary": 11,
+        "agent": 6,
+        "agent_other_words": 6
       },
-      "agent_first_summary_words": 100,
       "controls_needed": 5,
-      "controls_not_in_summary": [],
+      "controls_not_offered": {
+        "agent_full_summary": [],
+        "agent": [],
+        "agent_other_words": []
+      },
       "model_failures": 0
     },
     {
       "task": "train-search",
       "completed": true,
-      "failures": [],
+      "failures": {},
       "words": {
         "readout": 68,
         "quick_keys": 32,
-        "agent": 230
+        "agent_full_summary": 230,
+        "agent": 95,
+        "agent_other_words": 172
       },
       "inputs": {
         "readout": 22,
         "quick_keys": 10,
-        "agent": 11
+        "agent_full_summary": 11,
+        "agent": 6,
+        "agent_other_words": 7
       },
-      "agent_first_summary_words": 87,
       "controls_needed": 5,
-      "controls_not_in_summary": [],
+      "controls_not_offered": {
+        "agent_full_summary": [],
+        "agent": [],
+        "agent_other_words": []
+      },
       "model_failures": 0
     },
     {
       "task": "unsubscribe-all",
       "completed": true,
-      "failures": [],
+      "failures": {},
       "words": {
         "readout": 79,
         "quick_keys": 22,
-        "agent": 172
+        "agent_full_summary": 172,
+        "agent": 91,
+        "agent_other_words": 91
       },
       "inputs": {
         "readout": 19,
         "quick_keys": 4,
-        "agent": 5
+        "agent_full_summary": 5,
+        "agent": 6,
+        "agent_other_words": 6
       },
-      "agent_first_summary_words": 81,
       "controls_needed": 2,
-      "controls_not_in_summary": [],
+      "controls_not_offered": {
+        "agent_full_summary": [],
+        "agent": [],
+        "agent_other_words": []
+      },
       "model_failures": 0
     },
     {
       "task": "cookies-reject-then-events",
       "completed": true,
-      "failures": [],
+      "failures": {},
       "words": {
         "readout": 41,
         "quick_keys": 19,
-        "agent": 118
+        "agent_full_summary": 118,
+        "agent": 58,
+        "agent_other_words": 80
       },
       "inputs": {
         "readout": 8,
         "quick_keys": 5,
-        "agent": 4
+        "agent_full_summary": 4,
+        "agent": 5,
+        "agent_other_words": 6
       },
-      "agent_first_summary_words": 75,
       "controls_needed": 2,
-      "controls_not_in_summary": [],
+      "controls_not_offered": {
+        "agent_full_summary": [],
+        "agent": [],
+        "agent_other_words": [
+          "Events"
+        ]
+      },
       "model_failures": 0
     }
   ]

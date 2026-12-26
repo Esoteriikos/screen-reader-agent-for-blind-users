@@ -1,0 +1,257 @@
+{
+  "command": "uv run python scripts/measure_limits.py",
+  "commit": "55f9e7fc85037e1340cc4863041547e441b8d016",
+  "source": "fixtures: tasks, pages and instructions written by the author",
+  "machine": {
+    "processors": 4,
+    "architecture": "x86_64"
+  },
+  "software": {
+    "os": "Linux-7.0.0-1024-azure-x86_64-with-glibc2.43",
+    "python": "3.13.18",
+    "playwright": "1.66.1",
+    "chromium": "161.0.8219.4"
+  },
+  "broken_pages": {
+    "without repairs": {
+      "tasks": 11,
+      "completed": 2,
+      "results": [
+        {
+          "task": "icon-buttons",
+          "completed": false,
+          "failures": [
+            "no button called 'trash' on the page"
+          ]
+        },
+        {
+          "task": "clickable-divs",
+          "completed": false,
+          "failures": [
+            "no button called 'Opening hours' on the page"
+          ]
+        },
+        {
+          "task": "fields-without-labels",
+          "completed": false,
+          "failures": [
+            "no textbox called 'Your name' on the page"
+          ]
+        },
+        {
+          "task": "read-more",
+          "completed": true,
+          "failures": []
+        },
+        {
+          "task": "covering-box",
+          "completed": false,
+          "failures": [
+            "no button called 'No thanks' on the page"
+          ]
+        },
+        {
+          "task": "image-links",
+          "completed": false,
+          "failures": [
+            "no link called 'bus timetable' on the page"
+          ]
+        },
+        {
+          "task": "custom-drop-down",
+          "completed": false,
+          "failures": [
+            "no button called 'Choose a size' on the page"
+          ]
+        },
+        {
+          "task": "focus-trap",
+          "completed": true,
+          "failures": []
+        },
+        {
+          "task": "embedded-form",
+          "completed": false,
+          "failures": [
+            "no textbox called 'Name' on the page"
+          ]
+        },
+        {
+          "task": "drag-only",
+          "completed": false,
+          "failures": [
+            "no slider called 'Budget' on the page"
+          ]
+        },
+        {
+          "task": "hidden-button",
+          "completed": false,
+          "failures": [
+            "no button called 'Store profile' on the page"
+          ]
+        }
+      ]
+    },
+    "with repairs": {
+      "tasks": 11,
+      "completed": 8,
+      "results": [
+        {
+          "task": "icon-buttons",
+          "completed": true,
+          "failures": []
+        },
+        {
+          "task": "clickable-divs",
+          "completed": true,
+          "failures": []
+        },
+        {
+          "task": "fields-without-labels",
+          "completed": true,
+          "failures": []
+        },
+        {
+          "task": "read-more",
+          "completed": true,
+          "failures": []
+        },
+        {
+          "task": "covering-box",
+          "completed": true,
+          "failures": []
+        },
+        {
+          "task": "image-links",
+          "completed": true,
+          "failures": []
+        },
+        {
+          "task": "custom-drop-down",
+          "completed": true,
+          "failures": []
+        },
+        {
+          "task": "focus-trap",
+          "completed": true,
+          "failures": []
+        },
+        {
+          "task": "embedded-form",
+          "completed": false,
+          "failures": [
+            "no textbox called 'Name' on the page"
+          ]
+        },
+        {
+          "task": "drag-only",
+          "completed": false,
+          "failures": [
+            "no slider called 'Budget' on the page"
+          ]
+        },
+        {
+          "task": "hidden-button",
+          "completed": false,
+          "failures": [
+            "no button called 'Store profile' on the page"
+          ]
+        }
+      ]
+    }
+  },
+  "large_pages": {
+    "repeats": 5,
+    "statistic": "median",
+    "rows": [
+      {
+        "controls": 100,
+        "names": "distinct",
+        "items_in_tree": 202,
+        "read_ms": 17.8,
+        "goal_answer_ms": 0.3,
+        "whole_turn_ms": 16.2,
+        "arrival_words": 16,
+        "full_summary_words": 231,
+        "tree_characters_sent_to_a_model": 6893
+      },
+      {
+        "controls": 1000,
+        "names": "distinct",
+        "items_in_tree": 2002,
+        "read_ms": 164.7,
+        "goal_answer_ms": 4.2,
+        "whole_turn_ms": 200.5,
+        "arrival_words": 16,
+        "full_summary_words": 1581,
+        "tree_characters_sent_to_a_model": 72496
+      },
+      {
+        "controls": 5000,
+        "names": "distinct",
+        "items_in_tree": 10002,
+        "read_ms": 1133.0,
+        "goal_answer_ms": 18.1,
+        "whole_turn_ms": 1115.4,
+        "arrival_words": 16,
+        "full_summary_words": 7581,
+        "tree_characters_sent_to_a_model": 374499
+      },
+      {
+        "controls": 10000,
+        "names": "distinct",
+        "items_in_tree": 20002,
+        "read_ms": 2647.1,
+        "goal_answer_ms": 45.7,
+        "whole_turn_ms": 3246.7,
+        "arrival_words": 16,
+        "full_summary_words": 15081,
+        "tree_characters_sent_to_a_model": 764499
+      },
+      {
+        "controls": 100,
+        "names": "repeated",
+        "items_in_tree": 202,
+        "read_ms": 17.3,
+        "goal_answer_ms": 0.3,
+        "whole_turn_ms": 17.8,
+        "arrival_words": 16,
+        "full_summary_words": 281,
+        "tree_characters_sent_to_a_model": 5963
+      },
+      {
+        "controls": 1000,
+        "names": "repeated",
+        "items_in_tree": 2002,
+        "read_ms": 162.6,
+        "goal_answer_ms": 3.3,
+        "whole_turn_ms": 173.0,
+        "arrival_words": 16,
+        "full_summary_words": 2081,
+        "tree_characters_sent_to_a_model": 62216
+      },
+      {
+        "controls": 5000,
+        "names": "repeated",
+        "items_in_tree": 10002,
+        "read_ms": 1231.4,
+        "goal_answer_ms": 20.3,
+        "whole_turn_ms": 1312.5,
+        "arrival_words": 16,
+        "full_summary_words": 10081,
+        "tree_characters_sent_to_a_model": 319219
+      },
+      {
+        "controls": 10000,
+        "names": "repeated",
+        "items_in_tree": 20002,
+        "read_ms": 3019.6,
+        "goal_answer_ms": 45.6,
+        "whole_turn_ms": 3198.1,
+        "arrival_words": 16,
+        "full_summary_words": 20081,
+        "tree_characters_sent_to_a_model": 651719
+      }
+    ]
+  }
+}

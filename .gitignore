@@ -19,3 +19,4 @@ node_modules/
 *.gguf
 .DS_Store
 Thumbs.db
+/PLAN.md
