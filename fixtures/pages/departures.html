@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<!-- Modelled on a live train departures board: a table that updates while it is
+     open, a polite status region with the latest change, an alert for a
+     cancellation, and a clock marked as a timer. step() moves the board on by
+     one event, so that tests and measurements see the same sequence each time. -->
+<html lang="en"><head><meta charset="utf-8"><title>York departures - Northern Rail Link</title></head>
+<body>
+<header><a href="index.html">Northern Rail Link home</a></header>
+<nav aria-label="Main"><ul><li><a href="train-search.html">Plan a journey</a></li><li><a href="departures.html" aria-current="page">Live departures</a></li><li><a href="tickets.html">My tickets</a></li><li><a href="help.html">Help</a></li></ul></nav>
+<main>
+  <h1>Live departures from York</h1>
+  <p>Time now: <span id="clock" role="timer">09:00</span></p>
+  <p id="alert" role="alert"></p>
+  <p id="latest" role="status"></p>
+  <table><caption>Next trains</caption>
+    <tr><th>Time</th><th>To</th><th>Platform</th><th>Expected</th></tr>
+    <tr id="t1"><td>09:10</td><td>Leeds</td><td>4</td><td>On time</td></tr>
+    <tr id="t2"><td>09:15</td><td>Newcastle</td><td>9</td><td>On time</td></tr>
+    <tr id="t3"><td>09:22</td><td>Manchester Airport</td><td>5</td><td>On time</td></tr>
+    <tr id="t4"><td>09:31</td><td>Scarborough</td><td>2</td><td>On time</td></tr>
+    <tr id="t5"><td>09:40</td><td>London King's Cross</td><td>3</td><td>On time</td></tr>
+  </table>
+  <button type="button" onclick="document.getElementById('latest').textContent='You will hear about the 09:22 only.'">Follow the 09:22 to Manchester Airport</button>
+  <p>Seats left on the 09:22: <span id="seats">31</span></p>
+</main>
+<footer><a href="accessibility.html">Accessibility statement</a></footer>
+<script>
+const set = (id, text) => { document.getElementById(id).textContent = text; };
+const cell = (row, i, text) => { document.getElementById(row).cells[i].textContent = text; };
+const EVENTS = [
+  () => {},
+  () => { cell('t1', 3, '09:14'); set('latest', 'The 09:10 to Leeds is now expected at 09:14.'); },
+  () => { set('seats', '29'); },
+  () => { cell('t3', 2, '11'); set('latest', 'Platform change: the 09:22 to Manchester Airport leaves from platform 11.'); },
+  () => {},
+  () => { set('seats', '24'); },
+  () => { document.getElementById('t1').remove(); },
+  () => { cell('t5', 3, 'Cancelled'); set('alert', "The 09:40 to London King's Cross is cancelled."); },
+  () => { set('seats', '20'); },
+  () => { cell('t3', 3, '09:25'); set('latest', 'The 09:22 to Manchester Airport is now expected at 09:25.'); },
+];
+let at = 0;
+function step() {
+  const minute = at + 1;
+  set('clock', '09:' + String(minute).padStart(2, '0'));
+  if (at < EVENTS.length) EVENTS[at]();
+  at += 1;
+}
+</script>
+</body></html>

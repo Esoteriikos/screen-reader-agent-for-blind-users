@@ -13,10 +13,11 @@ from dataclasses import dataclass, field
 
 from sra.actions import Action, propose
 from sra.browser import Browser, BrowserError
-from sra.goal import arrival
+from sra.changes import Changes, compare
+from sra.goal import arrival, tidy
 from sra.several import propose_several
 from sra.summarise import RuleSummariser, Summariser, SummaryError, tree_as_text
-from sra.tree import TEXT_ROLES, Tree
+from sra.tree import TEXT_ROLES, Node, Tree
 
 # A yes must be the whole utterance. "ok, don't" and "go to Parking" are not a yes.
 YES = re.compile(
@@ -32,6 +33,10 @@ ORDINALS = {
 }  # fmt: skip
 
 
+WHAT_CHANGED = {"what changed", "what has changed", "what's new", "anything new"}
+NO_CHANGE = "Done. The page did not change."
+
+
 @dataclass(frozen=True)
 class Options:
     """Ways to say less. Each can be turned off, so its saving can be measured alone."""
@@ -39,12 +44,17 @@ class Options:
     goal_first: bool = True  # ask what the user wants instead of summarising the page
     short_turns: bool = True  # name the action and ask; report only what is not as asked
     several_fields: bool = True  # fill several fields from one sentence, with one yes
+    changes_only: bool = True  # say what is new, gone or different, not what was there before
 
 
 @dataclass
 class Event:
     kind: str  # said, heard, action, page
     text: str
+
+
+def _sentences(nodes: list[Node]) -> str:
+    return tidy(" ".join(f"{n.name}." for n in nodes))
 
 
 def _still_there(action: Action, tree: Tree) -> bool:
@@ -64,6 +74,8 @@ class Agent:
     also: list[Action] = field(default_factory=list)  # more fields under the same yes
     model_failures: int = 0
     choices: list[Action] = field(default_factory=list)
+    changes: Changes = field(default_factory=Changes)  # the last ones, for "what changed"
+    counted: set[str] = field(default_factory=set)  # quiet items already counted once
     warned: str | None = None  # the consequence already spoken for the pending action
 
     # ----- speaking and listening -----
@@ -116,7 +128,8 @@ class Agent:
         self.events.append(Event("heard", utterance))
         text = utterance.strip()
         if not text:
-            return self.say("I did not hear anything.")
+            news = self._news() if self.options.changes_only and not self.pending else ""
+            return self.say(news or "I did not hear anything.")
         words = text.lower().strip(" .!?")
         choices, self.choices = self.choices, []
         if self.pending is None:
@@ -126,13 +139,13 @@ class Agent:
                 return self.say(chosen.question(self.options.short_turns))
             if YES.fullmatch(words):
                 return self.say("Nothing is waiting for a yes.")
-            return self.say(self._respond(text))
+            return self.say(self._respond(text, self._news()))
         if YES.fullmatch(words):
             return self._confirm()
         self._drop()
         if NO.fullmatch(words):
             return self.say("Cancelled. Nothing was done.")
-        return self.say("Dropped the earlier proposal. " + self._respond(text))
+        return self.say("Dropped the earlier proposal. " + self._respond(text, self._news()))
 
     @staticmethod
     def _chosen(words: str, choices: list[Action]) -> Action | None:
@@ -143,16 +156,46 @@ class Agent:
     def _drop(self) -> None:
         self.pending, self.also, self.warned = None, [], None
 
-    def _respond(self, text: str) -> str:
+    def _news(self) -> str:
+        """Read the page again and say what it did by itself since the last reading."""
+        before = self.tree
+        if not self.options.changes_only or before is None:
+            return ""
+        after = self.refresh()
+        if after.url != before.url:
+            self.changes = Changes()
+            return f"The page moved on by itself. {self._arrive(after)}"
+        found = compare(before, after)
+        if found:
+            self.changes = found
+        said = _sentences(found.live())
+        quiet = {n.ref for n in found.quiet()} - self.counted
+        self.counted |= quiet
+        if quiet:
+            said += f" {len(quiet)} other change{'s' if len(quiet) > 1 else ''} on the page."
+        return said.strip()
+
+    def _arrive(self, tree: Tree) -> str:
+        self.events.append(Event("page", tree.url))
+        self.counted.clear()
+        return arrival(tree) if self.options.goal_first else self._summarise(tree)
+
+    def _respond(self, text: str, news: str = "") -> str:
+        """The answer to anything but a yes or a no, after any news from the page."""
         low = text.lower().rstrip(".!?")
+        if low in WHAT_CHANGED and self.options.changes_only:
+            return news if news and not self.changes else self.changes.in_full()
+        return f"{news} {self._reply(text, low)}".strip()
+
+    def _reply(self, text: str, low: str) -> str:
         tree = self.tree or self.refresh()
         if low in {"help", "what can i say"}:
             return (
                 "Say 'read page' for a summary, 'list links', 'list headings', 'list forms' "
-                "or 'list buttons' for detail, 'read text' for the words, 'read everything' for "
-                "the whole page, or an action like 'click Send message' or 'type Ada into Full "
-                "name'. Fill several fields at once with their names, like 'Full name Ada, Email "
-                "address ada@example.org'. I always ask before acting."
+                "or 'list buttons' for detail, 'read text' for the words, 'what changed' for news, "
+                "'read everything' for the whole page, or an action like 'click Send message' or "
+                "'type Ada into Full name'. Fill several fields at once with their names, like "
+                "'Full name Ada, Email address ada@example.org'. I always ask before acting."
             )
         if low in {
             "read page",
@@ -209,31 +252,34 @@ class Agent:
     def _confirm(self) -> str:
         action = self.pending
         assert action is not None
-        old_url = self.tree.url if self.tree else ""
+        old = self.tree
         tree = self.refresh()
         planned = [action, *self.also]
-        if tree.url != old_url or not all(_still_there(a, tree) for a in planned):
+        while_waiting = compare(old, tree) if old and self.options.changes_only else Changes()
+        news = _sentences(while_waiting.live())
+        if (old and tree.url != old.url) or not all(_still_there(a, tree) for a in planned):
             self._drop()
-            return self.say("The page changed since I asked. Nothing was done. Say it again.")
+            changed = "The page changed since I asked. Nothing was done. Say it again."
+            return self.say(f"{news} {changed}".strip())
         if action.irreversible:
             short = self.options.short_turns
             consequence = action.consequence(tree, short)
-            if consequence != self.warned:
+            # An alert that arrived since the question may change the answer, so ask again.
+            if consequence != self.warned or while_waiting.live("assertive"):
                 self.warned = consequence
-                if short:
-                    return self.say(f"{consequence} Yes again?")
-                return self.say(f"{consequence} Say yes again to go ahead, or no to stop.")
+                again = "Yes again?" if short else "Say yes again to go ahead, or no to stop."
+                return self.say(f"{news} {consequence} {again}".strip())
         self._drop()
-        if len(planned) > 1:
-            return self.say(self._fill_in(planned))
         try:
-            return self.say(self._execute(action))
+            result = self._fill_in(planned) if len(planned) > 1 else self._execute(action)
         except BrowserError as exc:
             self.refresh()
-            return self.say(f"That did not work: {exc}. Check the page before trying again.")
+            result = f"That did not work: {exc}. Check the page before trying again."
+        return self.say(f"{result} {news}".strip())
 
     def _fill_in(self, actions: list[Action]) -> str:
         """Fill fields in order. Stop at the first surprise and say what was and was not done."""
+        start = self.tree or self.refresh()
         done: list[str] = []
         odd: list[str] = []
         for i, action in enumerate(actions):
@@ -252,7 +298,10 @@ class Agent:
                 return f"Filled in {', '.join(done)}. {self._report(action, before, after)}"
             if not action.worked(after):
                 odd.append(self._not_as_asked(action, after))
-        return " ".join(odd) or f"Done. {len(done)} fields filled in."
+        result = " ".join(odd) or f"Done. {len(done)} fields filled in."
+        if self.options.changes_only and self.tree:
+            result += " " + self._caused(actions, start, self.tree)
+        return result.strip()
 
     def _execute(self, action: Action) -> str:
         before = self.tree or self.refresh()
@@ -280,31 +329,50 @@ class Agent:
 
     def _report(self, action: Action, before: Tree, after: Tree) -> str:
         if after.url != before.url or after.title != before.title:
-            self.events.append(Event("page", after.url))
-            page = arrival(after) if self.options.goal_first else self._summarise(after)
-            return f"Done. {page}"
-        if self.options.short_turns and action.kind not in {"click", "press"}:
-            return "Done." if action.worked(after) else self._not_as_asked(action, after)
-        if action.kind == "fill":
-            return f"Done. Typed {action.spoken_text} into {action.node.name}."
-        if action.kind == "select":
-            return f"Done. {action.node.name} is now {action.text}."
-        if action.kind in {"check", "uncheck"}:
-            state = "checked" if action.kind == "check" else "not checked"
-            return f"Done. {action.node.name} is now {state}."
+            return f"Done. {self._arrive(after)}"
+        result = self._field_report(action, after)
+        if self.options.changes_only:
+            changes = self._caused([action], before, after)
+            return f"{result or 'Done.'} {changes}" if changes else result or NO_CHANGE
+        if result:
+            return result
         messages = [n.name for n in after.by_role("status", "alert") if n.name]
         if messages:
             return "Done. " + " ".join(messages)
         gained = len(after.nodes) - len(before.nodes)
         if gained > 0:
-            new_names = [
-                n.name for n in after.nodes if n.ref not in {m.ref for m in before.nodes} and n.name
-            ]
-            shown = "; ".join(new_names[:6])
-            return f"Done. {gained} new items appeared: {shown}."
+            old = {m.ref for m in before.nodes}
+            new_names = [n.name for n in after.nodes if n.ref not in old and n.name]
+            return f"Done. {gained} new items appeared: {'; '.join(new_names[:6])}."
         if gained < 0:
             return f"Done. {-gained} items disappeared."
-        return "Done. The page did not change."
+        return NO_CHANGE
+
+    def _field_report(self, action: Action, after: Tree) -> str:
+        """What became of a field, or nothing for a click or a key."""
+        if action.kind in {"click", "press"}:
+            return ""
+        if self.options.short_turns:
+            return "Done." if action.worked(after) else self._not_as_asked(action, after)
+        if action.kind == "fill":
+            return f"Done. Typed {action.spoken_text} into {action.node.name}."
+        if action.kind == "select":
+            return f"Done. {action.node.name} is now {action.text}."
+        state = "checked" if action.kind == "check" else "not checked"
+        return f"Done. {action.node.name} is now {state}."
+
+    def _caused(self, actions: list[Action], before: Tree, after: Tree) -> str:
+        """What else changed because of these actions, besides the fields themselves."""
+        found = compare(before, after)
+        self.changes = found
+        set_here = {a.ref for a in actions if a.kind not in {"click", "press"}}
+        groups = {a.node.group for a in actions if a.node.role == "radio" and a.node.group}
+        others = [
+            n
+            for n in found.changed
+            if n.ref not in set_here and not (n.role == "radio" and n.group in groups)
+        ]
+        return Changes(found.new, found.gone, others).after_action()
 
     @staticmethod
     def _not_as_asked(action: Action, after: Tree) -> str:

@@ -19,7 +19,7 @@ class RecordingBrowser:
         self.actions.append(("goto", url))
 
     def read(self) -> Tree:
-        return self.tree
+        return replace(self.tree)  # a new reading each time, as from a real page
 
     def _node(self, ref: str) -> Node:
         n = self.tree.find(ref)

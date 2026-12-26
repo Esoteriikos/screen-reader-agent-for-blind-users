@@ -75,6 +75,7 @@ class Node:
     input_type: str | None = None
     options: tuple[str, ...] = ()
     group: str | None = None
+    live: str | None = None  # polite, assertive or off, when the page marks this part as live
 
     @property
     def interactive(self) -> bool:
