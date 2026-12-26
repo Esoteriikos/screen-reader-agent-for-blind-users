@@ -2,7 +2,7 @@
 
 These commands fill the rows of the README that are still empty. Run them in this order. Each one writes a JSON file to `results/`, with the commit, software versions and command inside it.
 
-**Machine:** Linux, one NVIDIA GPU with 24 GB of memory (for example an L4, A10G, RTX 3090 or RTX 4090), a driver that supports CUDA 12.8, 40 GB of free disk, Python 3.12. Kokoro does not support Python 3.13 yet. No microphone or speakers are needed.
+**Machine:** Linux, one NVIDIA GPU with 24 GB of memory (for example an L4, A10G, RTX 3090 or RTX 4090), NVIDIA driver 580 or later, 40 GB of free disk, Python 3.12. Kokoro does not support Python 3.13 yet. No microphone or speakers are needed. The speech models use CUDA 12.8 and current vLLM builds may use CUDA 13. Both come with the Python packages, and that driver runs both.
 
 The run times below are estimates for that machine. They have not been measured. The first run of each model also downloads it.
 
