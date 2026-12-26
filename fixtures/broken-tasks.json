@@ -1,0 +1,226 @@
+[
+  {
+    "id": "icon-buttons",
+    "page": "icon-buttons.html",
+    "goal": "Take the rain jacket out of the basket.",
+    "other_goal": "I don't want the coat.",
+    "steps": [
+      {
+        "say": "click trash for Rain jacket",
+        "role": "button",
+        "name": "trash",
+        "place": "Rain jacket"
+      }
+    ],
+    "success": {
+      "text": [
+        "Removed Rain jacket"
+      ]
+    }
+  },
+  {
+    "id": "clickable-divs",
+    "page": "clickable-divs.html",
+    "goal": "Find the opening hours.",
+    "other_goal": "When can I come?",
+    "steps": [
+      {
+        "say": "click Opening hours",
+        "role": "button",
+        "name": "Opening hours"
+      }
+    ],
+    "success": {
+      "text": [
+        "Open every day from 7 to 22."
+      ]
+    }
+  },
+  {
+    "id": "fields-without-labels",
+    "page": "fields-without-labels.html",
+    "goal": "Report a dangerous street light in Mill Lane.",
+    "other_goal": "The lamp outside my house is hanging down.",
+    "steps": [
+      {
+        "say": "type Ada into Your name",
+        "role": "textbox",
+        "name": "Your name"
+      },
+      {
+        "say": "type Mill Lane into Street",
+        "role": "textbox",
+        "name": "Street"
+      },
+      {
+        "say": "tick The light is dangerous",
+        "role": "checkbox",
+        "name": "The light is dangerous"
+      },
+      {
+        "say": "click Report",
+        "role": "button",
+        "name": "Report"
+      }
+    ],
+    "success": {
+      "url": [
+        "n=Ada",
+        "s=Mill+Lane",
+        "d=1"
+      ]
+    }
+  },
+  {
+    "id": "read-more",
+    "page": "read-more.html",
+    "goal": "Read about late opening.",
+    "other_goal": "Is the museum open in the evening?",
+    "steps": [
+      {
+        "say": "open Read more for Late opening",
+        "role": "link",
+        "name": "Read more",
+        "place": "Late opening on the first Friday of each"
+      }
+    ],
+    "success": {
+      "url": [
+        "story=late"
+      ]
+    }
+  },
+  {
+    "id": "covering-box",
+    "page": "covering-box.html",
+    "goal": "Open the page about Hamlet.",
+    "other_goal": "Show me the Shakespeare play.",
+    "steps": [
+      {
+        "say": "click No thanks",
+        "role": "button",
+        "name": "No thanks"
+      },
+      {
+        "say": "open Hamlet",
+        "role": "link",
+        "name": "Hamlet"
+      }
+    ],
+    "success": {
+      "url": [
+        "show=hamlet"
+      ]
+    }
+  },
+  {
+    "id": "image-links",
+    "page": "image-links.html",
+    "goal": "Open the bus timetable.",
+    "other_goal": "When does the bus go?",
+    "steps": [
+      {
+        "say": "open bus timetable",
+        "role": "link",
+        "name": "bus timetable"
+      }
+    ],
+    "success": {
+      "url": [
+        "p=1"
+      ]
+    }
+  },
+  {
+    "id": "custom-drop-down",
+    "page": "custom-drop-down.html",
+    "goal": "Add a large jumper to the basket.",
+    "other_goal": "Buy this in the biggest size.",
+    "steps": [
+      {
+        "say": "click Choose a size",
+        "role": "button",
+        "name": "Choose a size"
+      },
+      {
+        "say": "click Large",
+        "role": "button",
+        "name": "Large"
+      },
+      {
+        "say": "click Add to basket",
+        "role": "button",
+        "name": "Add to basket"
+      }
+    ],
+    "success": {
+      "text": [
+        "Added in size Large"
+      ]
+    }
+  },
+  {
+    "id": "embedded-form",
+    "page": "embedded-form.html",
+    "goal": "Book a visit for Ada.",
+    "other_goal": "I want to come and see you.",
+    "steps": [
+      {
+        "say": "type Ada into Name",
+        "role": "textbox",
+        "name": "Name"
+      },
+      {
+        "say": "click Book",
+        "role": "button",
+        "name": "Book"
+      }
+    ],
+    "success": {
+      "text": [
+        "Booked"
+      ]
+    }
+  },
+  {
+    "id": "drag-only",
+    "page": "drag-only.html",
+    "goal": "Set a budget.",
+    "other_goal": "I can spend a hundred pounds.",
+    "steps": [
+      {
+        "say": "click Budget",
+        "role": "slider",
+        "name": "Budget"
+      }
+    ],
+    "success": {
+      "text_not": [
+        "Budget: 0 pounds"
+      ]
+    }
+  },
+  {
+    "id": "hidden-button",
+    "page": "hidden-button.html",
+    "goal": "Store the profile with the name Ada.",
+    "other_goal": "Call me Ada from now on.",
+    "steps": [
+      {
+        "say": "type Ada into Display name",
+        "role": "textbox",
+        "name": "Display name"
+      },
+      {
+        "say": "click Store profile",
+        "role": "button",
+        "name": "Store profile"
+      }
+    ],
+    "success": {
+      "text": [
+        "Profile stored"
+      ]
+    }
+  }
+]

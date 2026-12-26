@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<!-- A visible button that the page hides from assistive technology. -->
+<html><head><meta charset="utf-8"><title>Profile</title></head>
+<body>
+<h1>Profile</h1>
+<label>Display name <input id="n"></label>
+<span aria-hidden="true"><button type="button" onclick="document.getElementById('note').textContent = 'Profile stored'">Store profile</button></span>
+<p id="note"></p>
+</body></html>

@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<!-- A menu made of div elements with click handlers and no roles. -->
+<html><head><meta charset="utf-8"><title>Riverside Leisure Centre</title><style>.item { cursor: pointer; }</style></head>
+<body>
+<div class="top"><div class="item">Swimming</div><div class="item">Gym classes</div><div class="item">Opening hours</div></div>
+<div id="panel">Welcome to the leisure centre.</div>
+<script>
+for (const d of document.querySelectorAll('.item')) d.addEventListener('click', () => {
+  document.getElementById('panel').textContent = d.textContent === 'Opening hours' ? 'Open every day from 7 to 22.' : 'More about ' + d.textContent;
+});
+</script>
+</body></html>

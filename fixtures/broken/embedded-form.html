@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<!-- The form is inside a frame. -->
+<html><head><meta charset="utf-8"><title>Book a visit</title></head>
+<body>
+<h1>Book a visit</h1>
+<iframe srcdoc="<label>Name <input id='n'></label><button onclick=&quot;parent.document.getElementById('note').textContent='Booked'&quot;>Book</button>" width="300" height="100"></iframe>
+<p id="note"></p>
+</body></html>

@@ -105,7 +105,7 @@ def question(actions: list[Action]) -> str:
         if n.role == "radio":
             said.append(f"{n.group}, {n.name}")
         elif a.kind in {"check", "uncheck"}:
-            said.append(f"{n.name}, {'yes' if a.kind == 'check' else 'no'}")
+            said.append(f"{n.said}, {'yes' if a.kind == 'check' else 'no'}")
         else:
-            said.append(f"{n.name}, {a.spoken_text.strip(chr(39))}")
+            said.append(f"{n.said}, {a.spoken_text.strip(chr(39))}")
     return f"{'; '.join(said)}. Fill in these {len(actions)}?"

@@ -40,7 +40,7 @@ class Action:
 
     def describe(self) -> str:
         n = self.node
-        label = f"the {_role_word(n)} '{n.name or 'unlabelled'}'"
+        label = f"the {_role_word(n)} '{n.said}'"
         if n.group:
             label += f" under '{n.group}'"
         if self.place:
@@ -64,7 +64,7 @@ class Action:
         if not short:
             return f"I propose: {self.describe()}. Yes to continue?"
         n = self.node
-        name = n.name or f"the unlabelled {_role_word(n)}"
+        name = n.said if n.name else f"the unlabelled {_role_word(n)}"
         if self.kind == "click":
             said = f"{'Open' if n.role == 'link' else 'Press'} {name}"
         elif self.kind == "fill":
@@ -118,6 +118,8 @@ class Action:
                     m.name for m in empty_required
                 )
             return s + ". It cannot be undone from this page."
+        if n.guessed or not n.name:
+            return "The page does not say what this button does. It may not be possible to undo."
         return (
             "It cannot be undone."
             if short
@@ -156,7 +158,7 @@ def _tokens(s: str) -> list[str]:
 def score(query: str, node: Node | str) -> float:
     """How well a spoken description matches a node's accessible name. 0 means no match."""
     q = query.strip().lower()
-    ref, name = ("", node) if isinstance(node, str) else (node.ref, node.name or "")
+    ref, name = ("", node) if isinstance(node, str) else (node.ref, node.name or "unlabelled")
     name = name.lower()
     if not q or not name:
         return 0.0
@@ -345,7 +347,7 @@ def _ask_which(target: str, kind: str, nodes: list[Node], text: str) -> Proposal
     resolved = [(n, resolve(kind, n, text).action) for n in nodes]
     options = [(n, a) for n, a in resolved if a is not None]
     spoken = "; ".join(
-        f"{i}, {_role_word(n)} '{n.name}'" + (f" in {_where(n)}" if _where(n) else "")
+        f"{i}, {_role_word(n)} '{n.said}'" + (f" in {_where(n)}" if _where(n) else "")
         for i, (n, _) in enumerate(options, 1)
     )
     message = f"Several controls match '{target}': {spoken}. Say the number."

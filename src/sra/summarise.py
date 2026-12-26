@@ -50,7 +50,7 @@ def field_phrase(n: Node) -> str:
     }.get(n.role, "")
     if n.role == "combobox" and n.tag == "input":
         role = "with suggestions"
-    s = n.name or "unlabelled field"
+    s = n.said if n.name else "unlabelled field"
     if role:
         s += f" {role}"
     if n.required:
@@ -106,6 +106,8 @@ class RuleSummariser:
         for s in status:
             if s.name:
                 lines.append(f"Status message: {s.name}.")
+        if unread := len(tree.by_role("unreadable")):
+            lines.append(f"Embedded parts that I cannot read: {unread}.")
         words = " ".join(n.name for n in tree.by_role(*TEXT_ROLES)).split()
         if len(words) > SHORT_TEXT:
             lines.append(f"{len(words)} words of text. Say 'read text' to hear them.")
@@ -167,7 +169,7 @@ class RuleSummariser:
             buttons = [m for m in members if m.role == "button"]
             if not fields and not buttons:
                 continue
-            button_names = _join([(b.name or "unlabelled") + _place(b) for b in buttons])
+            button_names = _join([b.said + _place(b) for b in buttons])
             if form and form.role == "search":
                 parts = field_phrases(fields)
                 line = f"Search: {'; '.join(parts)}"
@@ -206,12 +208,12 @@ class RuleSummariser:
         return " ".join(parts)
 
     def _links(self, links: list[Node]) -> str:
-        shown = _join([(k.name or "unnamed") + _place(k) for k in links[: self.link_budget]])
+        shown = _join([k.said + _place(k) for k in links[: self.link_budget]])
         more = len(links) - self.link_budget
         return shown + (f", and {more} more. Say 'list links' to hear them all" if more > 0 else "")
 
     def _button_phrase(self, b: Node) -> str:
-        s = (b.name or "unlabelled") + _place(b)
+        s = b.said + _place(b)
         if "expanded" in b.states:
             s += " (expanded)"
         elif "collapsed" in b.states:

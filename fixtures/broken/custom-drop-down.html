@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<!-- A drop-down built from div and list elements, opened by a click. -->
+<html><head><meta charset="utf-8"><title>Wool jumper</title><style>li { cursor: pointer; }</style></head>
+<body>
+<h1>Wool jumper</h1>
+<div class="select" id="size" tabindex="0">Choose a size</div>
+<ul id="list" style="display:none"><li>Small</li><li>Medium</li><li>Large</li></ul>
+<button type="button" id="add">Add to basket</button>
+<p id="note"></p>
+<script>
+const size = document.getElementById('size'), list = document.getElementById('list');
+size.addEventListener('click', () => { list.style.display = 'block'; });
+for (const li of list.children) li.addEventListener('click', () => { size.textContent = li.textContent; list.style.display = 'none'; });
+document.getElementById('add').addEventListener('click', () => { document.getElementById('note').textContent = 'Added in size ' + size.textContent; });
+</script>
+</body></html>
