@@ -62,6 +62,7 @@ class TaskResult:
     failures: list[str] = field(default_factory=list)
     acts: list[Act] = field(default_factory=list)
     words: int = 0
+    summary_words: int = 0  # the part of words spent on the first summary
     inputs: int = 0
     model_failures: int = 0
     final: Tree | None = None
@@ -119,6 +120,7 @@ def run_task(
     summary = agent.open(str(pages / task.page))
     if log:
         log(f"Agent: {summary}")
+    result.summary_words = len(summary.split())
     heard, new_page = summary, True
     for step in task.steps:
         tree = agent.tree

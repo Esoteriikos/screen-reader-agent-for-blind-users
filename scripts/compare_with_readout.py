@@ -124,6 +124,7 @@ def main() -> int:
                         "quick_keys": keys.inputs,
                         "agent": r.inputs,
                     },
+                    "agent_first_summary_words": r.summary_words,
                     "controls_needed": len(r.acts),
                     "controls_not_in_summary": r.not_in_summary,
                     "model_failures": r.model_failures,
@@ -139,6 +140,7 @@ def main() -> int:
         "controls_needed": sum(r["controls_needed"] for r in done),
         "controls_not_in_summary": sum(len(r["controls_not_in_summary"]) for r in done),
         "words": {m: sum(r["words"][m] for r in done) for m in methods},
+        "agent_first_summary_words": sum(r["agent_first_summary_words"] for r in done),
         "inputs": {m: sum(r["inputs"][m] for r in done) for m in methods},
         "tasks_where_agent_says_fewer_words_than": {
             m: sum(r["words"]["agent"] < r["words"][m] for r in done) for m in methods[:2]
