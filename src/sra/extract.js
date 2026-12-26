@@ -162,6 +162,18 @@
     const g = el.closest("fieldset, [role=group], [role=radiogroup]");
     return g && g !== el ? name(g, "group") : "";
   }
+  // Whether the page asks for changes here to be read out. The nearest mark wins.
+  function liveOf(el) {
+    for (let p = el; p; p = p.parentElement) {
+      const set = p.getAttribute("aria-live");
+      if (set) return set;
+      const r = p.getAttribute("role") || (p.tagName === "OUTPUT" ? "status" : "");
+      if (r === "alert") return "assertive";
+      if (r === "status" || r === "log") return "polite";
+      if (r === "timer" || r === "marquee") return "off";
+    }
+    return null;
+  }
   const CONTROLS = "a[href], button, input:not([type=hidden]), select, textarea, summary, [role]";
   const describing = new Set(Array.from(document.querySelectorAll("[aria-describedby]"))
     .flatMap(e => e.getAttribute("aria-describedby").split(/\s+/)));
@@ -202,6 +214,7 @@
           ref: ref(el), role: r === "form_unnamed" ? "form" : r, name: n, tag: tag,
           states: states(el, r), level: null, landmark: landmarkOf(el), form: "",
           value: value(el, r), href: "", description: describedBy(el), input_type: null, options: [], group: "",
+          live: liveOf(el),
         };
         if (r === "heading") node.level = parseInt(el.getAttribute("aria-level") || tag.slice(1), 10) || 2;
         if (r === "link") node.href = el.getAttribute("href") || "";
@@ -242,7 +255,7 @@
       if (t) {
         nodes.push({ ref: ref(el), role: "text", name: t, tag: tag, states: [], level: null,
           landmark: landmarkOf(el), form: "", value: "", href: "", description: "",
-          input_type: null, options: [], group: "" });
+          input_type: null, options: [], group: "", live: liveOf(el) });
       }
       if (whole) return;
     }
