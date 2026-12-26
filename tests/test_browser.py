@@ -43,7 +43,7 @@ def test_refs_are_stable_across_reads(browser) -> None:
 def test_agent_completes_contact_form_with_confirmations(browser) -> None:
     agent = Agent(browser)
     summary = agent.open(str(PAGES / "contact.html"))
-    assert "Send message" in summary
+    assert "1 form" in summary
     script = [
         ("type Ada Lovelace into Full name", "yes"),
         ("fill in Email address with ada@example.org", "yes"),

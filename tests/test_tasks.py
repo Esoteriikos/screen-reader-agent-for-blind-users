@@ -6,12 +6,14 @@ import pathlib
 
 import pytest
 
+from sra.agent import Options
 from sra.summarise import RuleSummariser, field_phrase
 from sra.tasks import Task, load_tasks, names, run_task
 
 FIXTURES = pathlib.Path(__file__).resolve().parent.parent / "fixtures"
 TASKS = load_tasks(FIXTURES / "tasks.json")
 # Links past the summary's budget. The summary counts them and "list links" names them.
+FULL_SUMMARY = Options(goal_first=False)
 BEYOND_BUDGET = {"news-chip-story": ["Chip shortage eases for carmakers"]}
 
 
@@ -30,9 +32,17 @@ def test_success_check_reports_each_problem() -> None:
 @pytest.mark.browser
 @pytest.mark.parametrize("task", TASKS, ids=lambda t: t.id)
 def test_task_completes_and_summary_names_its_controls(browser, task) -> None:
-    result = run_task(task, FIXTURES / "pages", browser, RuleSummariser())
+    result = run_task(task, FIXTURES / "pages", browser, RuleSummariser(), options=FULL_SUMMARY)
     assert result.failures == []
-    assert result.not_in_summary == BEYOND_BUDGET.get(task.id, [])
+    assert result.not_offered == BEYOND_BUDGET.get(task.id, [])
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("task", TASKS, ids=lambda t: t.id)
+@pytest.mark.parametrize("other_words", [False, True], ids=["goal", "other-words"])
+def test_task_completes_from_a_goal(browser, task, other_words) -> None:
+    result = run_task(task, FIXTURES / "pages", browser, RuleSummariser(), other_words=other_words)
+    assert result.failures == []
 
 
 @pytest.mark.browser

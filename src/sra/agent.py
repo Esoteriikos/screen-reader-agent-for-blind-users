@@ -13,8 +13,9 @@ from dataclasses import dataclass, field
 
 from sra.actions import Action, propose, propose_action
 from sra.browser import Browser, BrowserError
-from sra.summarise import TEXT_ROLES, RuleSummariser, Summariser, SummaryError, tree_as_text
-from sra.tree import Tree
+from sra.goal import arrival
+from sra.summarise import RuleSummariser, Summariser, SummaryError, tree_as_text
+from sra.tree import TEXT_ROLES, Tree
 
 # A yes must be the whole utterance. "ok, don't" and "go to Parking" are not a yes.
 YES = re.compile(
@@ -30,6 +31,13 @@ ORDINALS = {
 }  # fmt: skip
 
 
+@dataclass(frozen=True)
+class Options:
+    """Ways to say less. Each can be turned off, so its saving can be measured alone."""
+
+    goal_first: bool = True  # ask what the user wants instead of summarising the page
+
+
 @dataclass
 class Event:
     kind: str  # said, heard, action, page
@@ -40,6 +48,7 @@ class Event:
 class Agent:
     browser: Browser
     summariser: Summariser = field(default_factory=RuleSummariser)
+    options: Options = Options()
     events: list[Event] = field(default_factory=list)
     tree: Tree | None = None
     pending: Action | None = None
@@ -72,15 +81,24 @@ class Agent:
     def describe(self) -> str:
         tree = self.refresh()
         self.events.append(Event("page", tree.url))
+        if self.options.goal_first:
+            return self.say(f"{arrival(tree)} What do you want to do?")
         return self.say(self._summarise(tree))
 
-    def _summarise(self, tree: Tree) -> str:
-        """A failed model is announced, never hidden: the user should know what they are hearing."""
+    def _summarise(self, tree: Tree, wish: str | None = None) -> str:
+        """The page, or only what a wish needs.
+
+        A failed model is announced, never hidden: the user should know what they are hearing.
+        """
+
+        def ask(summariser: Summariser) -> str:
+            return summariser.summarise(tree) if wish is None else summariser.answer(tree, wish)
+
         try:
-            return self.summariser.summarise(tree)
+            return ask(self.summariser)
         except SummaryError as exc:
             self.model_failures += 1
-            return f"{exc} Here is the rule-based summary. {RuleSummariser().summarise(tree)}"
+            return f"{exc} This answer is by rules. {ask(RuleSummariser())}"
 
     # ----- the one entry point for the user's words -----
 
@@ -161,6 +179,8 @@ class Agent:
             return tree_as_text(tree).replace("\n", ". ")
         proposal = propose(tree, text)
         self.pending, self.choices = proposal.action, proposal.choices
+        if self.options.goal_first and proposal.wish:
+            return self._summarise(tree, wish=text)
         return proposal.message
 
     def _list(self, tree: Tree, roles: tuple[str, ...], word: str) -> str:
@@ -218,7 +238,8 @@ class Agent:
     def _report(self, action: Action, before: Tree, after: Tree) -> str:
         if after.url != before.url or after.title != before.title:
             self.events.append(Event("page", after.url))
-            return "Done. " + self._summarise(after)
+            page = arrival(after) if self.options.goal_first else self._summarise(after)
+            return f"Done. {page}"
         if action.kind == "fill":
             return f"Done. Typed {action.spoken_text} into {action.node.name}."
         if action.kind == "select":
