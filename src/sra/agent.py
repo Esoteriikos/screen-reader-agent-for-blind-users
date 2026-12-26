@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 
 from sra.actions import Action, propose, propose_action
 from sra.browser import Browser, BrowserError
-from sra.summarise import TEXT_ROLES, RuleSummariser, Summariser, tree_as_text
+from sra.summarise import TEXT_ROLES, RuleSummariser, Summariser, SummaryError, tree_as_text
 from sra.tree import Tree
 
 # A yes must be the whole utterance. "ok, don't" and "go to Parking" are not a yes.
@@ -43,6 +43,7 @@ class Agent:
     events: list[Event] = field(default_factory=list)
     tree: Tree | None = None
     pending: Action | None = None
+    model_failures: int = 0
     choices: list[Action] = field(default_factory=list)
     warned: str | None = None  # the consequence already spoken for the pending action
 
@@ -71,7 +72,15 @@ class Agent:
     def describe(self) -> str:
         tree = self.refresh()
         self.events.append(Event("page", tree.url))
-        return self.say(self.summariser.summarise(tree))
+        return self.say(self._summarise(tree))
+
+    def _summarise(self, tree: Tree) -> str:
+        """A failed model is announced, never hidden: the user should know what they are hearing."""
+        try:
+            return self.summariser.summarise(tree)
+        except SummaryError as exc:
+            self.model_failures += 1
+            return f"{exc} Here is the rule-based summary. {RuleSummariser().summarise(tree)}"
 
     # ----- the one entry point for the user's words -----
 
@@ -127,7 +136,7 @@ class Agent:
             "what is on this page",
             "what's on this page",
         }:
-            return self.summariser.summarise(self.refresh())
+            return self._summarise(self.refresh())
         if low in {"where am i", "what page is this"}:
             return f"You are on {tree.title or 'an untitled page'}, at {tree.url}."
         if low in {"list links", "links"}:
@@ -209,7 +218,7 @@ class Agent:
     def _report(self, action: Action, before: Tree, after: Tree) -> str:
         if after.url != before.url or after.title != before.title:
             self.events.append(Event("page", after.url))
-            return "Done. " + self.summariser.summarise(after)
+            return "Done. " + self._summarise(after)
         if action.kind == "fill":
             return f"Done. Typed {action.spoken_text} into {action.node.name}."
         if action.kind == "select":
