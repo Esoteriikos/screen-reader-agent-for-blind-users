@@ -61,3 +61,23 @@ def test_agent_completes_contact_form_with_confirmations(browser) -> None:
     assert "done.html" in browser.url()
     assert "name=Ada+Lovelace" in browser.url() and "topic=Parking+fine" in browser.url()
     assert "Thank you" in second
+
+
+def test_controls_inside_headings_are_kept(browser, tmp_path) -> None:
+    page = tmp_path / "p.html"
+    page.write_text(
+        "<title>t</title><main><h2><a href='s.html'>Lead story</a></h2>"
+        "<h2><button aria-expanded='false'>How do I return it?</button></h2>"
+        "<div>Total <strong>49 pounds</strong></div>"
+        "<fieldset><legend>Right to work</legend>"
+        "<label><input type='radio' name='r'>Yes</label></fieldset></main>",
+        encoding="utf-8",
+    )
+    browser.goto(str(page))
+    tree = browser.read()
+    seen = [(n.role, n.name) for n in tree.nodes]
+    assert ("link", "Lead story") in seen
+    assert ("button", "How do I return it?") in seen
+    assert ("text", "Total 49 pounds") in seen
+    assert tree.by_role("radio")[0].group == "Right to work"
+    assert not tree.by_role("button")[0].irreversible, "it is outside any form"

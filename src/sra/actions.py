@@ -64,6 +64,8 @@ class Action:
     def describe(self) -> str:
         n = self.node
         label = f"the {_role_word(n)} '{n.name or 'unlabelled'}'"
+        if n.group:
+            label += f" under '{n.group}'"
         if self.kind == "click":
             return f"Click {label}"
         if self.kind == "fill":
@@ -112,6 +114,7 @@ def _role_word(n: Node) -> str:
         "combobox": "drop-down",
         "spinbutton": "number field",
         "upload": "file upload",
+        "radio": "radio button",
     }.get(n.role, n.role)
 
 
@@ -119,15 +122,16 @@ def _tokens(s: str) -> list[str]:
     return [t for t in re.findall(r"[a-z0-9]+", s.lower()) if t not in STOP_WORDS]
 
 
-def score(query: str, node: Node) -> float:
+def score(query: str, node: Node | str) -> float:
     """How well a spoken description matches a node's accessible name. 0 means no match."""
     q = query.strip().lower()
-    name = (node.name or "").lower()
+    ref, name = ("", node) if isinstance(node, str) else (node.ref, node.name or "")
+    name = name.lower()
     if not q or not name:
         return 0.0
     if q == name:
         return 3.0
-    if q == node.ref:
+    if q == ref:
         return 3.0
     if q in name:
         return 2.0 + len(q) / max(len(name), 1)
@@ -264,6 +268,11 @@ def propose(tree: Tree, instruction: str) -> Proposal:
         "uncheck": CHECK_ROLES,
     }.get(kind)
     found = match(tree, target, roles)
+    if kind == "select" and not found:
+        # "choose Yes for Right to work" names a radio button by its group.
+        radios = [n for n in tree.by_role("radio") if score(target, n.group or "") > 0]
+        found = match(Tree(tree.url, tree.title, radios), text)
+        kind = "check"
     if not found:
         what = {
             "fill": "text field",

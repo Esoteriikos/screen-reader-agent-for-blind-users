@@ -127,3 +127,13 @@ def test_irreversible_words() -> None:
     assert Node("x", "link", "Send", "a").irreversible
     assert not Node("x", "button", "Next").irreversible
     assert not Node("x", "textbox", "Delete").irreversible
+
+
+def test_radio_is_found_by_its_group() -> None:
+    nodes = [
+        Node("a", "radio", "Yes", group="Right to work"),
+        Node("b", "radio", "Yes", group="Driving licence"),
+    ]
+    p = propose(Tree("u", "t", nodes), "choose Yes for Driving licence")
+    assert p.action is not None and (p.action.kind, p.action.ref) == ("check", "b")
+    assert "Driving licence" in p.message
