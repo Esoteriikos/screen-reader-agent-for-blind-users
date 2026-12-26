@@ -46,6 +46,16 @@ def test_task_completes_from_a_goal(browser, task, other_words) -> None:
 
 
 @pytest.mark.browser
+def test_a_misheard_instruction_fails_the_task(browser) -> None:
+    task = next(t for t in TASKS if t.id == "inbox-delete-one")
+    heard = run_task(task, FIXTURES / "pages", browser, RuleSummariser(), hear=str.upper)
+    assert heard.ok, "capitals do not matter"
+    assert heard.said and heard.heard[-1] == "YES"
+    lost = run_task(task, FIXTURES / "pages", browser, RuleSummariser(), hear=lambda _: "mumble")
+    assert not lost.ok
+
+
+@pytest.mark.browser
 def test_every_field_and_button_on_every_page_is_in_its_summary(browser) -> None:
     for page in sorted((FIXTURES / "pages").glob("*.html")):
         browser.goto(str(page))

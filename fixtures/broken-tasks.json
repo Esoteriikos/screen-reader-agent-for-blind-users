@@ -160,6 +160,29 @@
     }
   },
   {
+    "id": "focus-trap",
+    "page": "focus-trap.html",
+    "goal": "Ask a question about opening hours.",
+    "other_goal": "When are you there?",
+    "steps": [
+      {
+        "say": "type When do you open into Your question",
+        "role": "textbox",
+        "name": "Your question"
+      },
+      {
+        "say": "click Ask",
+        "role": "button",
+        "name": "Ask"
+      }
+    ],
+    "success": {
+      "url": [
+        "q=When+do+you+open"
+      ]
+    }
+  },
+  {
     "id": "embedded-form",
     "page": "embedded-form.html",
     "goal": "Book a visit for Ada.",

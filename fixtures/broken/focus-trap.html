@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<!-- A newsletter box that takes the keyboard focus back whenever it leaves, so the form below it
+     cannot be reached with the Tab key. -->
+<html><head><meta charset="utf-8"><title>Ask a librarian</title></head>
+<body>
+<div id="box"><label>Newsletter email <input id="email"></label></div>
+<form action="../pages/done.html"><label>Your question <input name="q"></label> <button type="submit">Ask</button></form>
+<script>
+const email = document.getElementById('email');
+document.addEventListener('keydown', e => { if (e.key === 'Tab') { e.preventDefault(); email.focus(); } });
+document.addEventListener('focusin', e => { if (e.target !== email) email.focus(); });
+email.focus();
+</script>
+</body></html>
