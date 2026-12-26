@@ -31,6 +31,7 @@ class Step:
     say: str
     role: str
     name: str
+    place: str = ""  # where it is, when other controls have the same name
 
 
 @dataclass(frozen=True)
@@ -87,12 +88,12 @@ def load_tasks(path: str | pathlib.Path) -> list[Task]:
 
 
 def names(text: str, node: Node) -> bool:
-    """The text says this control's exact name, and its question if it has one.
+    """The text says this control's exact name, with its question and place if it has them.
 
     Whole words and the same capitals, so that a field called "To" is not
     counted as named by any sentence with "to" in it.
     """
-    wanted = [node.name, *([node.group] if node.group else [])]
+    wanted = [w for w in (node.name, node.group, node.place) if w]
     return all(re.search(rf"(?<!\w){re.escape(w)}(?!\w)", text) for w in wanted)
 
 
@@ -100,15 +101,19 @@ def _list_command(role: str) -> str:
     return {"link": "list links", "button": "list buttons"}.get(role, "list fields")
 
 
-def _find(tree: Tree, step: Step) -> Node | None:
-    return next((n for n in tree.by_role(step.role) if n.name == step.name), None)
+def _find(agent: Agent, step: Step) -> Node | None:
+    assert agent.tree is not None
+    named = [n for n in agent.tree.by_role(step.role) if n.name == step.name]
+    if step.place:
+        named = [n for n in named if agent.places.get(n.ref) == step.place]
+    return named[0] if named else None
 
 
-def _together(steps: list[Step], tree: Tree, heard: str) -> list[tuple[Node, str, str]]:
+def _together(steps: list[Step], agent: Agent, heard: str) -> list[tuple[Node, str, str]]:
     """The next steps that a user who has heard the fields could say in one sentence."""
     out = []
     for step in steps:
-        node, parsed = _find(tree, step), parse(step.say)
+        node, parsed = _find(agent, step), parse(step.say)
         if not (node and node.is_field and parsed and names(heard, node)):
             break
         kind, _, text = parsed
@@ -158,7 +163,7 @@ def run_task(
     while steps:
         tree = agent.tree
         assert tree is not None
-        together = _together(steps, tree, heard) if options.several_fields else []
+        together = _together(steps, agent, heard) if options.several_fields else []
         if len(together) > 1:
             reply = tell(", ".join(f"{label} {value}" for _, label, value in together))
             planned = [agent.pending, *agent.also] if agent.pending else []
@@ -176,7 +181,7 @@ def run_task(
             del steps[: len(together)]
             continue
         step = steps.pop(0)
-        node = _find(tree, step)
+        node = _find(agent, step)
         if node is None:
             result.failures.append(f"no {step.role} called {step.name!r} on the page")
             break

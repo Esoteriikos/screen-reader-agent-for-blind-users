@@ -1,0 +1,83 @@
+[
+  {
+    "id": "edit-work-address",
+    "page": "addresses.html",
+    "goal": "Edit the work address.",
+    "other_goal": "My office has moved.",
+    "steps": [
+      {
+        "say": "click Edit for Work address",
+        "role": "button",
+        "name": "Edit",
+        "place": "Work address"
+      }
+    ],
+    "success": {
+      "text": [
+        "Editing Work address."
+      ]
+    }
+  },
+  {
+    "id": "remove-parents-address",
+    "page": "addresses.html",
+    "goal": "Remove the parents' address.",
+    "other_goal": "Take my mum and dad's house off the list.",
+    "steps": [
+      {
+        "say": "click Remove for Parents",
+        "role": "button",
+        "name": "Remove",
+        "place": "Parents"
+      }
+    ],
+    "success": {
+      "text": [
+        "Parents removed.",
+        "Home address",
+        "Work address"
+      ],
+      "text_not": [
+        "Whitby"
+      ]
+    }
+  },
+  {
+    "id": "track-socks",
+    "page": "addresses.html",
+    "goal": "Track the walking socks.",
+    "other_goal": "Where have my socks got to?",
+    "steps": [
+      {
+        "say": "open Track for Walking socks",
+        "role": "link",
+        "name": "Track",
+        "place": "Walking socks"
+      }
+    ],
+    "success": {
+      "url": [
+        "track=socks"
+      ]
+    }
+  },
+  {
+    "id": "return-jacket",
+    "page": "addresses.html",
+    "goal": "Return the rain jacket.",
+    "other_goal": "The coat does not fit, send it back.",
+    "steps": [
+      {
+        "say": "click Return for Rain jacket",
+        "role": "button",
+        "name": "Return",
+        "place": "Rain jacket"
+      }
+    ],
+    "success": {
+      "text": [
+        "Return started for Rain jacket."
+      ]
+    }
+  }
+]

@@ -60,7 +60,7 @@ def parts(tree: Tree) -> list[Part]:
 def _words_of(part: Part) -> set[str]:
     said = [part.form.name] if part.form else []
     for n in part.nodes:
-        said += [n.name, n.group or "", *n.options]
+        said += [n.name, n.group or "", n.place or "", *n.options]
     return words(" ".join(said))
 
 
@@ -129,10 +129,11 @@ def describe(part: Part) -> str:
     if part.form is None:
         n = part.nodes[0]
         if n.is_field:
-            return f"{short_field(n)}."
+            return f"{short_field(n)}{f', in {n.place}' if n.place else ''}."
         state = next((f", {s}" for s in n.states if s in {"expanded", "collapsed"}), "")
         off = ", disabled" if n.disabled else ""
-        return f"{n.role.capitalize()} {n.name or 'unlabelled'}{state}{off}."
+        where = f", in {n.place}" if n.place else ""
+        return f"{n.role.capitalize()} {n.name or 'unlabelled'}{where}{state}{off}."
     fields = [n for n in part.nodes if n.is_field]
     buttons = [n.name or "unlabelled" for n in part.nodes if n.role == "button"]
     said = [short_fields(fields)] if fields else []

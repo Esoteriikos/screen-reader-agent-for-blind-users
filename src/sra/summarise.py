@@ -63,7 +63,11 @@ def field_phrase(n: Node) -> str:
         s += f", {len(n.options)} options"
     if n.disabled:
         s += ", disabled"
-    return s
+    return s + _place(n)
+
+
+def _place(n: Node) -> str:
+    return f" in {n.place}" if n.place else ""
 
 
 def field_phrases(fields: list[Node]) -> list[str]:
@@ -163,7 +167,7 @@ class RuleSummariser:
             buttons = [m for m in members if m.role == "button"]
             if not fields and not buttons:
                 continue
-            button_names = _join([b.name or "unlabelled" for b in buttons])
+            button_names = _join([(b.name or "unlabelled") + _place(b) for b in buttons])
             if form and form.role == "search":
                 parts = field_phrases(fields)
                 line = f"Search: {'; '.join(parts)}"
@@ -202,12 +206,12 @@ class RuleSummariser:
         return " ".join(parts)
 
     def _links(self, links: list[Node]) -> str:
-        shown = _join([link.name or "unnamed" for link in links[: self.link_budget]])
+        shown = _join([(k.name or "unnamed") + _place(k) for k in links[: self.link_budget]])
         more = len(links) - self.link_budget
         return shown + (f", and {more} more. Say 'list links' to hear them all" if more > 0 else "")
 
     def _button_phrase(self, b: Node) -> str:
-        s = b.name or "unlabelled"
+        s = (b.name or "unlabelled") + _place(b)
         if "expanded" in b.states:
             s += " (expanded)"
         elif "collapsed" in b.states:

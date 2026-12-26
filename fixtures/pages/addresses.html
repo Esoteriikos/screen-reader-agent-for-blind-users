@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<!-- Modelled on an account page of a shop: address cards and an orders table in
+     which every card and row has buttons with the same names. -->
+<html lang="en"><head><meta charset="utf-8"><title>Addresses and orders - Northway Clothing</title></head>
+<body>
+<header><a href="index.html">Northway Clothing home</a></header>
+<main>
+  <h1>Your account</h1>
+  <h2>Addresses</h2>
+  <div class="card"><h3>Home address</h3><p>12 Mill Lane, York</p><button type="button" class="edit">Edit</button> <button type="button" class="remove">Remove</button></div>
+  <div class="card"><h3>Work address</h3><p>4 Station Road, Leeds</p><button type="button" class="edit">Edit</button> <button type="button" class="remove">Remove</button></div>
+  <div class="card"><h3>Parents</h3><p>9 Harbour Street, Whitby</p><button type="button" class="edit">Edit</button> <button type="button" class="remove">Remove</button></div>
+  <h2>Orders</h2>
+  <table><caption>Recent orders</caption>
+    <tr><th>Item</th><th>Status</th><th>Actions</th></tr>
+    <tr><td>Wool jumper</td><td>Shipped</td><td><a href="done.html?track=jumper">Track</a> <button type="button" class="return">Return</button></td></tr>
+    <tr><td>Rain jacket</td><td>Delivered</td><td><a href="done.html?track=jacket">Track</a> <button type="button" class="return">Return</button></td></tr>
+    <tr><td>Walking socks</td><td>Shipped</td><td><a href="done.html?track=socks">Track</a> <button type="button" class="return">Return</button></td></tr>
+  </table>
+  <p id="status" role="status"></p>
+</main>
+<footer><a href="accessibility.html">Accessibility statement</a></footer>
+<script>
+const say = text => { document.getElementById('status').textContent = text; };
+for (const b of document.querySelectorAll('button')) b.addEventListener('click', () => {
+  const box = b.closest('.card, tr');
+  const what = box.querySelector('h3, td').textContent;
+  if (b.className === 'remove') { box.remove(); say(what + ' removed.'); }
+  if (b.className === 'return') say('Return started for ' + what + '.');
+  if (b.className === 'edit') say('Editing ' + what + '.');
+});
+</script>
+</body></html>
