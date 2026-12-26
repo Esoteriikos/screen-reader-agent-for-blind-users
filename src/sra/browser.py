@@ -60,8 +60,12 @@ class PlaywrightBrowser:
     def _locator(self, ref: str):
         return self._page.locator(f'[data-sra-ref="{ref}"]').first
 
+    def version(self) -> str:
+        return self._browser.version
+
     def goto(self, url: str) -> None:
-        self._page.goto(to_url(url))
+        with _acting():
+            self._page.goto(to_url(url))
         self._page.wait_for_load_state()
 
     def read(self) -> Tree:
