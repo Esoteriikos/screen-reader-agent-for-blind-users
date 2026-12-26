@@ -6,6 +6,7 @@ import socket
 import pytest
 
 import sra.cli
+import sra.ui.server
 from sra.cli import main
 
 FIXTURES = pathlib.Path(__file__).resolve().parent.parent / "fixtures"
@@ -77,3 +78,13 @@ def test_ui_says_why_it_does_not_start(tmp_path, capsys) -> None:
         port = str(taken.getsockname()[1])
         assert main(["ui", "--offline", "--port", port]) == 2
     assert "cannot listen on port" in capsys.readouterr().err
+
+
+def test_ui_takes_a_free_port_when_its_own_is_in_use(monkeypatch, capsys) -> None:
+    monkeypatch.setattr(sra.ui.server.Server, "serve_forever", lambda self: None)
+    with socket.create_server(("127.0.0.1", 0)) as taken:
+        port = taken.getsockname()[1]
+        monkeypatch.setattr(sra.cli, "UI_PORT", port)
+        assert main(["ui", "--offline"]) == 0
+    out = capsys.readouterr().out
+    assert "Open http://127.0.0.1:" in out and f":{port}/" not in out

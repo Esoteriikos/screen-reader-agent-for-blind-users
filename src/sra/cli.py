@@ -15,6 +15,7 @@ from sra.speech import SpeechError, make_voice
 from sra.summarise import RuleSummariser, Summariser, SummaryError
 from sra.tasks import load_tasks, run_task
 
+UI_PORT = 8765
 QUIT = {"quit", "exit", "goodbye"}
 
 
@@ -50,7 +51,7 @@ def build_parser() -> argparse.ArgumentParser:
     tasks.add_argument("--only", metavar="ID", help="run one task and print the conversation")
 
     ui = commands.add_parser("ui", parents=[offline], help="watch and try the agent on a web page")
-    ui.add_argument("--port", type=int, default=8765)
+    ui.add_argument("--port", type=int, help="8765, or any free port if that is taken")
     ui.add_argument("--fixtures", type=pathlib.Path, default=pathlib.Path("fixtures"))
     return parser
 
@@ -109,11 +110,15 @@ def _ui(args: argparse.Namespace) -> int:
         return 2
     summariser = _summariser(args.offline)
     answers = "rules" if args.offline else f"the model {summariser.model}"
-    try:
-        server = Server(Session(args.fixtures, summariser, answers), args.port)
-    except OSError as exc:
-        print(f"sra: cannot listen on port {args.port}: {exc.strerror}", file=sys.stderr)
-        return 2
+    ports = [UI_PORT, 0] if args.port is None else [args.port]
+    for port in ports:
+        try:
+            server = Server(Session(args.fixtures, summariser, answers), port)
+            break
+        except OSError as exc:
+            if port == ports[-1]:
+                print(f"sra: cannot listen on port {port}: {exc.strerror}", file=sys.stderr)
+                return 2
     print(f"Open {server.address} in a browser. Press Ctrl+C to stop.", flush=True)
     with contextlib.suppress(KeyboardInterrupt):
         server.serve_forever()
