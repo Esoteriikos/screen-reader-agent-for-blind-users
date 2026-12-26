@@ -15,6 +15,7 @@ import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
+from sra.actions import parse
 from sra.agent import Agent, Options
 from sra.browser import Browser
 from sra.goal import NOTHING
@@ -103,6 +104,26 @@ def _find(tree: Tree, step: Step) -> Node | None:
     return next((n for n in tree.by_role(step.role) if n.name == step.name), None)
 
 
+def _together(steps: list[Step], tree: Tree, heard: str) -> list[tuple[Node, str, str]]:
+    """The next steps that a user who has heard the fields could say in one sentence."""
+    out = []
+    for step in steps:
+        node, parsed = _find(tree, step), parse(step.say)
+        if not (node and node.is_field and parsed and names(heard, node)):
+            break
+        kind, _, text = parsed
+        if node.role == "radio":
+            out.append((node, node.group or "", node.name))
+        elif node.role in {"checkbox", "switch"}:
+            on = "checked" not in node.states if kind == "click" else kind == "check"
+            out.append((node, node.name, "yes" if on else "no"))
+        elif kind in {"fill", "select"}:
+            out.append((node, node.name, text))
+        else:
+            break
+    return out
+
+
 def run_task(
     task: Task,
     pages: pathlib.Path,
@@ -133,9 +154,28 @@ def run_task(
         if reply.startswith(NOTHING):
             reply += " " + tell("read page")
         heard += " " + reply
-    for step in task.steps:
+    steps = list(task.steps)
+    while steps:
         tree = agent.tree
         assert tree is not None
+        together = _together(steps, tree, heard) if options.several_fields else []
+        if len(together) > 1:
+            reply = tell(", ".join(f"{label} {value}" for _, label, value in together))
+            planned = [agent.pending, *agent.also] if agent.pending else []
+            if [a.ref for a in planned] != [n.ref for n, _, _ in together]:
+                result.failures.append(f"the fields were not all understood: {reply}")
+                break
+            reply = tell("yes")
+            result.acts += [
+                Act(tree, n.ref, True, new_page and i == 0) for i, (n, _, _) in enumerate(together)
+            ]
+            if not reply.startswith("Done"):
+                result.failures.append(f"the fields were not all filled in: {reply}")
+                break
+            new_page, heard = False, f"{heard} {reply}"
+            del steps[: len(together)]
+            continue
+        step = steps.pop(0)
         node = _find(tree, step)
         if node is None:
             result.failures.append(f"no {step.role} called {step.name!r} on the page")

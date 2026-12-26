@@ -2,8 +2,8 @@
 
 Everything the agent says goes through ``say``; everything the user says comes
 in through ``handle``. The confirmation gate lives here and nowhere else:
-``_execute`` is the only place that touches the browser, and it is reached only
-from a confirmed ``pending`` action.
+``_act`` is the only place that acts on the page, and it is reached only from a
+confirmed ``pending`` action.
 """
 
 from __future__ import annotations
@@ -14,6 +14,7 @@ from dataclasses import dataclass, field
 from sra.actions import Action, propose
 from sra.browser import Browser, BrowserError
 from sra.goal import arrival
+from sra.several import propose_several
 from sra.summarise import RuleSummariser, Summariser, SummaryError, tree_as_text
 from sra.tree import TEXT_ROLES, Tree
 
@@ -37,12 +38,19 @@ class Options:
 
     goal_first: bool = True  # ask what the user wants instead of summarising the page
     short_turns: bool = True  # name the action and ask; report only what is not as asked
+    several_fields: bool = True  # fill several fields from one sentence, with one yes
 
 
 @dataclass
 class Event:
     kind: str  # said, heard, action, page
     text: str
+
+
+def _still_there(action: Action, tree: Tree) -> bool:
+    now = tree.find(action.ref)
+    named = (action.node.role, action.node.name)
+    return now is not None and (now.role, now.name) == named and not now.disabled
 
 
 @dataclass
@@ -53,6 +61,7 @@ class Agent:
     events: list[Event] = field(default_factory=list)
     tree: Tree | None = None
     pending: Action | None = None
+    also: list[Action] = field(default_factory=list)  # more fields under the same yes
     model_failures: int = 0
     choices: list[Action] = field(default_factory=list)
     warned: str | None = None  # the consequence already spoken for the pending action
@@ -132,7 +141,7 @@ class Agent:
         return choices[index] if 0 <= index < len(choices) else None
 
     def _drop(self) -> None:
-        self.pending, self.warned = None, None
+        self.pending, self.also, self.warned = None, [], None
 
     def _respond(self, text: str) -> str:
         low = text.lower().rstrip(".!?")
@@ -142,8 +151,8 @@ class Agent:
                 "Say 'read page' for a summary, 'list links', 'list headings', 'list forms' "
                 "or 'list buttons' for detail, 'read text' for the words, 'read everything' for "
                 "the whole page, or an action like 'click Send message' or 'type Ada into Full "
-                "name'. I always ask "
-                "before acting."
+                "name'. Fill several fields at once with their names, like 'Full name Ada, Email "
+                "address ada@example.org'. I always ask before acting."
             )
         if low in {
             "read page",
@@ -178,11 +187,13 @@ class Agent:
             return " ".join(text) or "There is no other text on this page."
         if low in {"read everything", "read all", "read the whole page"}:
             return tree_as_text(tree).replace("\n", ". ")
-        proposal = propose(tree, text)
+        several = propose_several(tree, text) if self.options.several_fields else None
+        proposal = several or propose(tree, text)
         self.pending, self.choices = proposal.action, proposal.choices
+        self.also = proposal.also
         if self.options.goal_first and proposal.wish:
             return self._summarise(tree, wish=text)
-        if proposal.action:
+        if proposal.action and not self.also:
             return proposal.action.question(self.options.short_turns)
         return proposal.message
 
@@ -200,9 +211,8 @@ class Agent:
         assert action is not None
         old_url = self.tree.url if self.tree else ""
         tree = self.refresh()
-        now = tree.find(action.ref)
-        same = now and (now.role, now.name) == (action.node.role, action.node.name)
-        if tree.url != old_url or not same or now.disabled:
+        planned = [action, *self.also]
+        if tree.url != old_url or not all(_still_there(a, tree) for a in planned):
             self._drop()
             return self.say("The page changed since I asked. Nothing was done. Say it again.")
         if action.irreversible:
@@ -214,14 +224,42 @@ class Agent:
                     return self.say(f"{consequence} Yes again?")
                 return self.say(f"{consequence} Say yes again to go ahead, or no to stop.")
         self._drop()
+        if len(planned) > 1:
+            return self.say(self._fill_in(planned))
         try:
             return self.say(self._execute(action))
         except BrowserError as exc:
             self.refresh()
             return self.say(f"That did not work: {exc}. Check the page before trying again.")
 
+    def _fill_in(self, actions: list[Action]) -> str:
+        """Fill fields in order. Stop at the first surprise and say what was and was not done."""
+        done: list[str] = []
+        odd: list[str] = []
+        for i, action in enumerate(actions):
+            left = ", ".join(a.node.name for a in actions[i:])
+            so_far = f"Filled in {', '.join(done)}. " if done else ""
+            before = self.tree or self.refresh()
+            if not _still_there(action, before):
+                return f"{so_far}The page changed, so I stopped. Not filled in: {left}."
+            try:
+                after = self._act(action)
+            except BrowserError as exc:
+                self.refresh()
+                return f"{so_far}{action.node.name} did not work: {exc}. Not filled in: {left}."
+            done.append(action.node.name)
+            if after.url != before.url or after.title != before.title:
+                return f"Filled in {', '.join(done)}. {self._report(action, before, after)}"
+            if not action.worked(after):
+                odd.append(self._not_as_asked(action, after))
+        return " ".join(odd) or f"Done. {len(done)} fields filled in."
+
     def _execute(self, action: Action) -> str:
         before = self.tree or self.refresh()
+        return self._report(action, before, self._act(action))
+
+    def _act(self, action: Action) -> Tree:
+        """The only place that touches the page. Reached only from ``_confirm``."""
         b = self.browser
         if action.kind == "click":
             b.click(action.ref)
@@ -238,8 +276,7 @@ class Agent:
         else:  # pragma: no cover - parse() never yields other kinds
             raise ValueError(action.kind)
         self.events.append(Event("action", action.describe()))
-        after = self.refresh()
-        return self._report(action, before, after)
+        return self.refresh()
 
     def _report(self, action: Action, before: Tree, after: Tree) -> str:
         if after.url != before.url or after.title != before.title:
