@@ -19,12 +19,18 @@ def _git(*args: str) -> str:
     return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True).stdout.strip()
 
 
+def _commit() -> str:
+    """The commit measured. Results written by an earlier script do not count as a change."""
+    changed = _git("status", "--porcelain", "--", ".", ":!results")
+    return _git("rev-parse", "HEAD") + ("-dirty" if changed else "")
+
+
 def about(command: str) -> dict[str, Any]:
     with PlaywrightBrowser() as browser:
         chromium = browser.version()
     return {
         "command": f"uv run python {command}",
-        "commit": _git("rev-parse", "HEAD") + ("-dirty" if _git("status", "--porcelain") else ""),
+        "commit": _commit(),
         "source": "fixtures: tasks, pages and instructions written by the author",
         "machine": {"processors": os.cpu_count(), "architecture": platform.machine()},
         "software": {
