@@ -1,0 +1,95 @@
+"""Browser control. One real implementation (Playwright, Chromium) behind a small protocol."""
+
+from __future__ import annotations
+
+import contextlib
+import pathlib
+from typing import Protocol
+
+from sra.tree import Tree
+
+_EXTRACT_JS = (pathlib.Path(__file__).parent / "extract.js").read_text(encoding="utf-8")
+
+
+def to_url(target: str) -> str:
+    """Turn a path on disk into a file:// URL; leave URLs alone."""
+    if "://" in target:
+        return target
+    return pathlib.Path(target).resolve().as_uri()
+
+
+class Browser(Protocol):
+    def goto(self, url: str) -> None: ...
+    def read(self) -> Tree: ...
+    def click(self, ref: str) -> None: ...
+    def fill(self, ref: str, text: str) -> None: ...
+    def check(self, ref: str, checked: bool = True) -> None: ...
+    def select(self, ref: str, option: str) -> None: ...
+    def press(self, ref: str, key: str) -> None: ...
+    def url(self) -> str: ...
+    def text(self) -> str: ...
+    def close(self) -> None: ...
+
+
+class PlaywrightBrowser:
+    """Headless Chromium through Playwright's sync API."""
+
+    def __init__(self, headless: bool = True) -> None:
+        from playwright.sync_api import sync_playwright
+
+        self._pw = sync_playwright().start()
+        self._browser = self._pw.chromium.launch(headless=headless)
+        self._page = self._browser.new_page()
+        self._page.set_default_timeout(5000)
+
+    def _locator(self, ref: str):
+        return self._page.locator(f'[data-sra-ref="{ref}"]').first
+
+    def goto(self, url: str) -> None:
+        self._page.goto(to_url(url))
+        self._page.wait_for_load_state()
+
+    def read(self) -> Tree:
+        self._page.wait_for_load_state()
+        data = self._page.evaluate(_EXTRACT_JS)
+        return Tree.from_dict(data)
+
+    def click(self, ref: str) -> None:
+        self._locator(ref).click()
+        self._settle()
+
+    def fill(self, ref: str, text: str) -> None:
+        self._locator(ref).fill(text)
+
+    def check(self, ref: str, checked: bool = True) -> None:
+        self._locator(ref).set_checked(checked)
+
+    def select(self, ref: str, option: str) -> None:
+        self._locator(ref).select_option(label=option)
+
+    def press(self, ref: str, key: str) -> None:
+        self._locator(ref).press(key)
+        self._settle()
+
+    def url(self) -> str:
+        return self._page.url
+
+    def text(self) -> str:
+        return self._page.inner_text("body")
+
+    def _settle(self) -> None:
+        # A click that opens nothing is fine.
+        with contextlib.suppress(Exception):
+            self._page.wait_for_load_state("load", timeout=3000)
+
+    def close(self) -> None:
+        with contextlib.suppress(Exception):
+            self._page.close()
+        self._browser.close()
+        self._pw.stop()
+
+    def __enter__(self) -> PlaywrightBrowser:
+        return self
+
+    def __exit__(self, *exc: object) -> None:
+        self.close()

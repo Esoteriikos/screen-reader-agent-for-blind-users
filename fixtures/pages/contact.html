@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<!-- Modelled on a typical "Contact us" page of a council or utility website:
+     banner with site navigation, a main region with one form, a footer with
+     policy links. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Contact us - Riverside Council</title>
+<style>.skip{position:absolute;left:-9999px}.skip:focus{left:0}</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header>
+  <a href="index.html"><img src="" alt="Riverside Council home"></a>
+  <nav aria-label="Main">
+    <ul>
+      <li><a href="services.html">Services</a></li>
+      <li><a href="bins.html">Bins and recycling</a></li>
+      <li><a href="parking.html">Parking</a></li>
+      <li><a href="contact.html" aria-current="page">Contact us</a></li>
+    </ul>
+  </nav>
+  <form role="search" aria-label="Site search" action="search.html">
+    <label for="q">Search the site</label>
+    <input id="q" name="q" type="search">
+    <button type="submit">Search</button>
+  </form>
+</header>
+<main id="main">
+  <h1>Contact us</h1>
+  <p>Use this form to send a message to the council. We reply within five working days.</p>
+  <form aria-labelledby="form-title" action="done.html" method="get">
+    <h2 id="form-title">Send us a message</h2>
+    <p>
+      <label for="name">Full name</label>
+      <input id="name" name="name" type="text" required autocomplete="name">
+    </p>
+    <p>
+      <label for="email">Email address</label>
+      <input id="email" name="email" type="email" required aria-describedby="email-hint">
+      <span id="email-hint">We only use this to reply.</span>
+    </p>
+    <p>
+      <label for="topic">Topic</label>
+      <select id="topic" name="topic">
+        <option>General enquiry</option>
+        <option>Missed bin collection</option>
+        <option>Parking fine</option>
+        <option>Council tax</option>
+      </select>
+    </p>
+    <p>
+      <label for="message">Your message</label>
+      <textarea id="message" name="message" rows="5" required></textarea>
+    </p>
+    <p>
+      <input id="copy" name="copy" type="checkbox">
+      <label for="copy">Send me a copy of this message</label>
+    </p>
+    <button type="submit">Send message</button>
+  </form>
+  <h2>Other ways to reach us</h2>
+  <p>Phone 01234 567 890, Monday to Friday, 9am to 5pm.</p>
+</main>
+<footer>
+  <nav aria-label="Footer">
+    <ul>
+      <li><a href="privacy.html">Privacy</a></li>
+      <li><a href="accessibility.html">Accessibility statement</a></li>
+    </ul>
+  </nav>
+  <p>Riverside Council, 1 High Street.</p>
+</footer>
+</body>
+</html>
