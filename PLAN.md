@@ -6,14 +6,48 @@ From the roadmap in `Github_Updates/github-roadmap.md`. Standards in `Github_Upd
 
 **Key features:** Spoken page summaries, confirmed actions, task success tests
 
+**Question:** can a blind user complete real web tasks faster and more safely with an agent that summarises the page and acts only on confirmation than with a screen reader alone?
 
+**One sentence:** a Python agent that loads a page in a real browser, reads its accessibility tree (roles, names, states), speaks a short summary that still names every control the task needs, and performs one concrete action at a time after the user says yes.
 
-Levels follow `STANDARDS.md`:
+**What this is and is not.** This is an engineering prototype built to measure a design idea. It is not an assistive product and it has not been used by a blind person. The author is sighted. Everything measured here is a simulation of how much a user would have to listen to and how many steps they would take; it says nothing about how a real user would experience it. A real evaluation needs blind participants, a study design and an ethics review, and that is outside this repo. Until then the results are a ceiling on what the design could achieve, not evidence that it helps.
 
-1. **Works**: one command runs the smallest honest version end to end.
-2. **Measured**: compared with the obvious existing tool, numbers in README.
-3. **Hard part**: own design for the difficult piece, with tests.
-4. **Proven**: failure and load tests, limits, write-up.
+**Baseline.** A screen reader in browse mode reads the page's accessibility tree in document order: headings, landmarks, links, buttons and fields, one item at a time, with keyboard shortcuts to jump by heading, landmark or form field. NVDA is the reference reader, but it is not scriptable from Python in a way that would make a fair automated comparison, so the baseline here is a plain read-out of the same accessibility tree the agent sees, in document order, counting words until the user reaches the control they need. The baseline gets the same tree, so the comparison is about presentation and interaction, not about the browser.
 
-Before level 1, write here: the question this answers, the baseline, the hard problem, and what "done" means.
+**Why the accessibility tree and not the DOM.** Screen readers do not read HTML. They read the accessibility tree the browser builds from it: each node has a role (button, link, textbox, heading), an accessible name (computed from label, `aria-label`, `alt`, text content), and states (checked, expanded, required, disabled). WCAG 2.2 success criterion 4.1.2 "Name, Role, Value" requires exactly this information to be exposed for every user interface component, and 1.3.1 "Info and Relationships" requires structure such as headings and landmarks to be programmatically determinable. Reading the same tree means the agent sees what a screen reader would see, including when a page is badly built: an unlabelled button is "button" to both.
 
+**The hard problem.** Two things, and they pull against each other.
+
+1. *Short summaries that never omit the control the user needs.* A summary that lists every link on a news home page is as long as the page. A summary that lists only the "main" actions will one day drop the "Skip to content" link or the fourth filter checkbox that the user's task depends on. The design here is a fixed summary shape with a budget per section, plus a guarantee: every form control and every button is always named, links inside `main` are named up to the budget, and anything cut is counted ("and 14 more links") with a command to hear them. The coverage test checks, for every task in the task set, that each control the task needs appears by name in the first summary. Where it does not, the result is reported, not hidden.
+2. *Actions that are always confirmed and never surprising.* The agent proposes exactly one concrete action, names the element by role and accessible name, and does nothing until the user says yes. Actions that cannot be undone (submit, pay, delete, send, order) need a second confirmation that names the consequence ("this submits the form with 3 fields"). WCAG 3.3.4 "Error Prevention (Legal, Financial, Data)" asks for submissions to be reversible, checked or confirmed; the agent applies that rule to its own behaviour. A test drives the agent with a recording browser and asserts that no browser action happens before a yes, and that an irreversible action with one yes does not run.
+
+**Standards read and used.**
+
+- WCAG 2.2, W3C Recommendation, https://www.w3.org/TR/WCAG22/ — 1.3.1 Info and Relationships, 2.4.1 Bypass Blocks, 2.4.6 Headings and Labels, 3.3.2 Labels or Instructions, 3.3.4 Error Prevention, 4.1.2 Name, Role, Value.
+- WAI-ARIA 1.2, W3C Recommendation, https://www.w3.org/TR/wai-aria-1.2/ — roles, states and properties; landmark roles (`banner`, `navigation`, `main`, `complementary`, `contentinfo`, `search`, `form`, `region`).
+- Accessible Name and Description Computation 1.2, https://www.w3.org/TR/accname-1.2/ — the order in which `aria-labelledby`, `aria-label`, native labels, `alt`, text content and `title` give an element its name. The extractor implements a reduced version of this algorithm (the common steps; no recursion into hidden subtrees via `aria-labelledby`).
+- HTML Accessibility API Mappings 1.0, https://www.w3.org/TR/html-aam-1.0/ — which implicit role each HTML element gets (`<a href>` is a link, `<button>` a button, `<nav>` navigation, `<h1>` heading level 1, and so on).
+- ARIA Authoring Practices Guide, https://www.w3.org/WAI/ARIA/apg/ — patterns (accordion, tabs, dialog) used when writing fixture pages so they look like pages built to the guide.
+
+**Parts:** browser control (Playwright, Chromium), accessibility tree extractor (injected script, stable element references), summariser (rule-based, scripted, model-backed), intent parser and action proposer, confirmation gate, speech (text-to-speech and speech-to-text, optional), task set on local fixture pages, measurement script.
+
+| Level | Features |
+|---|---|
+| 1 Works | `sra run fixtures/pages/contact.html` loads a page, speaks a summary, takes instructions in text mode, proposes one action, executes after yes; irreversible actions need a second yes; 20 tasks on local pages with success checks; tests for coverage, confirmation and task completion; CI |
+| 2 Measured | Words spoken and steps taken per task for the agent against a document-order read-out of the same tree, over the 20 tasks, in `results/`; where the summary omits a needed control, counted and reported |
+| 3 Hard part | A summariser that adapts the budget to the task (asks what the user wants first, then summarises what matters); recovery when the proposed element is ambiguous (two "Submit" buttons); live pages with dynamic content, re-reading only what changed |
+| 4 Proven | Pages with broken accessibility (unlabelled buttons, div soup, focus traps); timing with a real voice pipeline; a study protocol written for blind participants, and the honest statement that this repo stops before running it |
+
+- **Hard problem:** stated above. Coverage versus length, and confirmation that is strict without becoming tiresome.
+- **Baseline:** document-order read-out of the accessibility tree, standing in for a screen reader's browse mode.
+- **Done when (level 1):** one command runs a task on a local fixture page end to end in text mode; every one of the 20 tasks has a success check and the agent passes it when driven by the scripted instructions; the coverage test reports which needed controls the first summary names; the confirmation test proves no action runs before a yes; CI is green; README has one real run's output.
+- **Done when (level 2):** `results/` has per-task words and steps for agent and baseline, produced by one script, with the command in the README, and the README says where the agent is longer or fails.
+- **Needs:** no GPU. Chromium via Playwright (about 150 MB). Speech-to-text uses `faster-whisper` tiny on CPU and text-to-speech uses Piper or the OS voice; both are optional extras and all tests run in text mode.
+- **Risk:** the task set is written by the author, so it can only measure what the author thought of. The fixture pages are hand-written, so they are cleaner than most of the web. Both are stated in the README limits.
+
+## Decisions
+
+- **2026-12-25, fixture pages are hand-written models of public pages, not saved copies.** The brief said local static copies. Saving real pages pulls in megabytes of scripts and tracking, breaks offline, and raises licence questions. Each fixture is a small page built the way the public page it is modelled on is built (same landmarks, heading structure, form layout, control names), with a comment at the top naming the model. The cost is that fixtures are cleaner than real pages; level 4 adds broken ones.
+- **2026-12-25, own extractor script rather than Playwright's `accessibility.snapshot()`.** Playwright has deprecated that API and the replacement `aria_snapshot()` returns YAML text without element handles, so there would be nothing to click. The extractor walks the DOM, computes role, name and states by a reduced accname algorithm, and stamps each interactive element with a `data-sra-ref` attribute so a later action can find exactly the element the summary named. Refs are kept across re-reads of the same page, so "click e7" means the same thing before and after a dialog opens.
+- **2026-12-25, rule-based summariser is the default, the model is optional.** The summary shape (title, landmarks, headings, forms with required fields, actions) is fixed so the coverage guarantee can be tested. A model-backed summariser is available through any OpenAI-compatible endpoint set in `.env`, and a scripted one returns canned text for tests. No test needs a model or a network.
+- **2026-12-25, `file://` URLs for fixtures.** Chromium submits GET forms to `file://` targets, so a results page can read the query string and show a confirmation. No local server, no ports, nothing to clean up.
