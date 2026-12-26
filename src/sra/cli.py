@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import contextlib
 import pathlib
 import sys
 
@@ -47,6 +48,10 @@ def build_parser() -> argparse.ArgumentParser:
     tasks = commands.add_parser("tasks", parents=[offline], help="run the task set")
     tasks.add_argument("--file", type=pathlib.Path, default=pathlib.Path("fixtures/tasks.json"))
     tasks.add_argument("--only", metavar="ID", help="run one task and print the conversation")
+
+    ui = commands.add_parser("ui", parents=[offline], help="watch and try the agent on a web page")
+    ui.add_argument("--port", type=int, default=8765)
+    ui.add_argument("--fixtures", type=pathlib.Path, default=pathlib.Path("fixtures"))
     return parser
 
 
@@ -95,13 +100,34 @@ def _tasks(args: argparse.Namespace) -> int:
     return 0 if done == len(tasks) else 1
 
 
+def _ui(args: argparse.Namespace) -> int:
+    from sra.ui.server import Server
+    from sra.ui.session import Session
+
+    if not (args.fixtures / "tasks.json").is_file():
+        print(f"sra: there are no fixture pages in {args.fixtures}", file=sys.stderr)
+        return 2
+    summariser = _summariser(args.offline)
+    answers = "rules" if args.offline else f"the model {summariser.model}"
+    try:
+        server = Server(Session(args.fixtures, summariser, answers), args.port)
+    except OSError as exc:
+        print(f"sra: cannot listen on port {args.port}: {exc.strerror}", file=sys.stderr)
+        return 2
+    print(f"Open {server.address} in a browser. Press Ctrl+C to stop.", flush=True)
+    with contextlib.suppress(KeyboardInterrupt):
+        server.serve_forever()
+    server.server_close()
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8")
     args = build_parser().parse_args(argv)
     try:
-        return {"open": _open, "read": _read, "tasks": _tasks}[args.command](args)
+        return {"open": _open, "read": _read, "tasks": _tasks, "ui": _ui}[args.command](args)
     except (BrowserError, SummaryError, SpeechError) as exc:
         print(f"sra: {exc}", file=sys.stderr)
         return 2

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import pathlib
+import socket
 
 import pytest
 
@@ -67,3 +68,12 @@ def test_one_task_prints_its_conversation(shared_browser, capsys) -> None:
     out = capsys.readouterr().out
     assert "You: yes" in out and "1 of 1 tasks completed" in out
     assert main(["tasks", "--offline", "--file", file, "--only", "nope"]) == 2
+
+
+def test_ui_says_why_it_does_not_start(tmp_path, capsys) -> None:
+    assert main(["ui", "--offline", "--fixtures", str(tmp_path)]) == 2
+    assert "no fixture pages" in capsys.readouterr().err
+    with socket.create_server(("127.0.0.1", 0)) as taken:
+        port = str(taken.getsockname()[1])
+        assert main(["ui", "--offline", "--port", port]) == 2
+    assert "cannot listen on port" in capsys.readouterr().err

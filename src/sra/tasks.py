@@ -13,7 +13,7 @@ from __future__ import annotations
 import json
 import pathlib
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Generator
 from dataclasses import dataclass, field
 
 from sra.actions import parse
@@ -132,36 +132,16 @@ def _together(steps: list[Step], agent: Agent, heard: str) -> list[tuple[Node, s
     return out
 
 
-def run_task(
-    task: Task,
-    pages: pathlib.Path,
-    browser: Browser,
-    summariser: Summariser,
-    log: Callable[[str], None] | None = None,
-    options: Options = DEFAULT,
-    other_words: bool = False,
-    hear: Callable[[str], str] = str,
-) -> TaskResult:
-    result = TaskResult(task)
-    agent = Agent(browser, summariser, options)
-
-    def tell(words: str) -> str:
-        result.inputs += 1
-        reply = agent.handle(hear(words))
-        if log:
-            log(f"You: {words}")
-            log(f"Agent: {reply}")
-        return reply
-
-    summary = agent.open(str(pages / task.page))
-    if log:
-        log(f"Agent: {summary}")
-    result.summary_words = len(summary.split())
+def user(
+    task: Task, agent: Agent, result: TaskResult, summary: str, other_words: bool = False
+) -> Generator[str, str, None]:
+    """The user of a task. Yields what they say next and is sent what the agent answers."""
+    options = agent.options
     heard, new_page = summary, True
     if options.goal_first:
-        reply = tell(task.other_goal if other_words else task.goal)
+        reply = yield task.other_goal if other_words else task.goal
         if reply.startswith(NOTHING):
-            reply += " " + tell("read page")
+            reply += " " + (yield "read page")
         heard += " " + reply
     steps = list(task.steps)
     while steps:
@@ -169,12 +149,12 @@ def run_task(
         assert tree is not None
         together = _together(steps, agent, heard) if options.several_fields else []
         if len(together) > 1:
-            reply = tell(", ".join(f"{label} {value}" for _, label, value in together))
+            reply = yield ", ".join(f"{label} {value}" for _, label, value in together)
             planned = [agent.pending, *agent.also] if agent.pending else []
             if [a.ref for a in planned] != [n.ref for n, _, _ in together]:
                 result.failures.append(f"the fields were not all understood: {reply}")
                 break
-            reply = tell("yes")
+            reply = yield "yes"
             result.acts += [
                 Act(tree, n.ref, True, new_page and i == 0) for i, (n, _, _) in enumerate(together)
             ]
@@ -191,16 +171,16 @@ def run_task(
             break
         offered = names(heard, node)
         if not offered:
-            heard += " " + tell(_list_command(step.role))
+            heard += " " + (yield _list_command(step.role))
         if agent.pending is None or agent.pending.ref != node.ref:
-            reply = tell(step.say)
+            reply = yield step.say
         if agent.pending is None or agent.pending.ref != node.ref:
             result.failures.append(f"{step.say!r} did not propose {step.name!r}: {reply}")
             break
         for _ in range(MAX_CONFIRMATIONS):
             if agent.pending is None:
                 break
-            reply = tell("yes")
+            reply = yield "yes"
         result.acts.append(Act(tree, node.ref, offered, new_page))
         if agent.pending is not None or not reply.startswith("Done"):
             result.failures.append(f"{step.say!r} was not carried out: {reply}")
@@ -208,7 +188,37 @@ def run_task(
         new_page = agent.tree is not None and agent.tree.url != tree.url
         heard = reply if new_page else f"{heard} {reply}"
     if result.ok:
-        result.failures = task.failures(browser.url(), browser.text())
+        result.failures = task.failures(agent.browser.url(), agent.browser.text())
+
+
+def run_task(
+    task: Task,
+    pages: pathlib.Path,
+    browser: Browser,
+    summariser: Summariser,
+    log: Callable[[str], None] | None = None,
+    options: Options = DEFAULT,
+    other_words: bool = False,
+    hear: Callable[[str], str] = str,
+) -> TaskResult:
+    result = TaskResult(task)
+    agent = Agent(browser, summariser, options)
+    summary = agent.open(str(pages / task.page))
+    if log:
+        log(f"Agent: {summary}")
+    result.summary_words = len(summary.split())
+    script = user(task, agent, result, summary, other_words)
+    words = next(script, None)
+    while words is not None:
+        result.inputs += 1
+        reply = agent.handle(hear(words))
+        if log:
+            log(f"You: {words}")
+            log(f"Agent: {reply}")
+        try:
+            words = script.send(reply)
+        except StopIteration:
+            words = None
     result.words = agent.words_said()
     result.said = [e.text for e in agent.events if e.kind == "said"]
     result.heard = [e.text for e in agent.events if e.kind == "heard"]

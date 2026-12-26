@@ -37,6 +37,7 @@ sra = "sra.cli:main"
 
 [dependency-groups]
 dev = [
+  "axe-playwright-python>=0.1.4",
   "numpy>=1.26",
   "pytest>=8.0",
   "ruff>=0.8",

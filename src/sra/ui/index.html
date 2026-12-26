@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Screen reader agent</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#words">Skip to talking with the agent</a>
+
+<header>
+  <h1>Screen reader agent</h1>
+  <p id="about">Starting.</p>
+  <dl class="counts">
+    <div><dt>Words heard</dt><dd id="count-words">0</dd></div>
+    <div><dt>Inputs given</dt><dd id="count-inputs">0</dd></div>
+  </dl>
+</header>
+
+<main>
+  <section id="choose" aria-labelledby="choose-title">
+    <h2 id="choose-title">Tasks</h2>
+    <label for="filter">Filter tasks</label>
+    <input id="filter" type="search" autocomplete="off">
+    <ul id="tasks"></ul>
+    <p id="no-tasks" hidden>No task has these words.</p>
+    <form id="page-form">
+      <label for="page-choice">Or open a page and try it yourself</label>
+      <div class="row"><select id="page-choice"></select><button>Open</button></div>
+    </form>
+  </section>
+
+  <section id="talk" aria-labelledby="talk-title">
+    <h2 id="talk-title">Conversation</h2>
+    <div id="captions-box" role="region" aria-label="Captions" tabindex="0">
+      <ol id="captions"></ol>
+      <p id="empty">Choose a task or open a page to begin.</p>
+    </div>
+
+    <section id="waiting" aria-labelledby="waiting-title">
+      <h3 id="waiting-title">Waiting action</h3>
+      <p id="waiting-action">Nothing is waiting for a yes.</p>
+      <p id="waiting-effect"></p>
+      <ol id="confirmations" aria-label="Confirmations">
+        <li id="first-yes"></li>
+        <li id="second-yes"></li>
+      </ol>
+      <div class="row">
+        <button type="button" data-say="yes">Yes</button>
+        <button type="button" data-say="no">No</button>
+      </div>
+    </section>
+
+    <section id="script" aria-labelledby="script-title">
+      <h3 id="script-title">Script for this task</h3>
+      <p id="script-next">No task is running.</p>
+      <div class="row">
+        <button type="button" id="step">Say the next line</button>
+        <button type="button" id="play">Play to the end</button>
+        <button type="button" id="again">Start again</button>
+      </div>
+    </section>
+
+    <form id="say-form">
+      <label for="words">Say something to the agent</label>
+      <div class="row">
+        <input id="words" type="text" maxlength="2000" autocomplete="off" spellcheck="false">
+        <button>Say it</button>
+      </div>
+      <div class="row quick" role="group" aria-label="Common requests">
+        <button type="button" data-say="read page">Read page</button>
+        <button type="button" data-say="list links">List links</button>
+        <button type="button" data-say="list buttons">List buttons</button>
+        <button type="button" data-say="list fields">List fields</button>
+        <button type="button" data-say="what changed">What changed</button>
+        <button type="button" data-say="help">Help</button>
+      </div>
+    </form>
+    <p id="problem" role="alert"></p>
+  </section>
+
+  <section id="page" aria-labelledby="page-title">
+    <h2 id="page-title">Page in use</h2>
+    <p id="page-name">No page is open.</p>
+    <div id="picture-box" role="region" aria-label="Picture of the page" tabindex="0">
+      <div id="picture"><img id="picture-image" alt="" hidden></div>
+    </div>
+    <h3 id="behind-title">Tree entries behind the last answer</h3>
+    <div id="behind-box" role="region" aria-labelledby="behind-title" tabindex="0">
+      <div id="behind"></div>
+    </div>
+  </section>
+</main>
+
+<div id="announcer" class="hidden" role="status"></div>
+<noscript>This page needs JavaScript.</noscript>
+</body>
+</html>
