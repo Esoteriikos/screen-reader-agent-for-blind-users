@@ -34,6 +34,7 @@ class Task:
     id: str
     page: str
     goal: str
+    other_goal: str  # the same goal in other words, written before the matcher that reads it
     steps: tuple[Step, ...]
     success: dict[str, list[str]]
 
