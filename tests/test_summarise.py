@@ -27,3 +27,28 @@ def test_rule_summary_counts_cut_links() -> None:
 def test_tree_as_text_has_refs(tree) -> None:
     text = tree_as_text(tree)
     assert "[e22] button, Send message" in text
+
+
+def test_every_link_is_named_or_counted(tree) -> None:
+    text = RuleSummariser().summarise(tree)
+    for link in tree.by_role("link"):
+        assert link.name in text
+
+
+def test_group_question_is_said_once_and_dialog_first() -> None:
+    nodes = [
+        Node("d", "dialog", "We use cookies"),
+        Node("f", "form", "Application"),
+        Node("y", "radio", "Yes", form="f", group="Right to work", states=("not checked",)),
+        Node("n", "radio", "No", form="f", group="Right to work", states=("not checked",)),
+    ]
+    text = RuleSummariser().summarise(Tree("u", "Apply", nodes))
+    assert text.count("Right to work") == 1
+    assert text.index("We use cookies") < text.index("Application")
+
+
+def test_long_text_is_counted_and_short_text_is_read(tree) -> None:
+    summary = RuleSummariser().summarise(tree)
+    assert "Text: Use this form to send a message to the council." in summary
+    tree.nodes.append(Node("t", "paragraph", "word " * 40, landmark="main"))
+    assert "50 words of text" in RuleSummariser().summarise(tree)

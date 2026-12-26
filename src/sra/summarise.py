@@ -12,11 +12,16 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import urllib.request
 from dataclasses import dataclass
 from typing import Protocol
 
 from sra.tree import Node, Tree
+
+TEXT_ROLES = ("paragraph", "listitem", "cell", "columnheader", "rowheader", "text")
+
+SHORT_TEXT = 12  # announcing shorter text would take as long as reading it
 
 
 class Summariser(Protocol):
@@ -59,6 +64,18 @@ def _field_phrase(n: Node) -> str:
     return s
 
 
+def _field_phrases(fields: list[Node]) -> list[str]:
+    """One phrase per field; a group's question is said once, before its first option."""
+    out, group = [], None
+    for f in fields:
+        phrase = _field_phrase(f)
+        if f.group and f.group != group:
+            phrase = f"{f.group}: {phrase}"
+        group = f.group
+        out.append(phrase)
+    return out
+
+
 @dataclass
 class RuleSummariser:
     """Fixed-shape summary. ``link_budget`` caps named links per landmark."""
@@ -67,11 +84,11 @@ class RuleSummariser:
     heading_budget: int = 6
 
     def summarise(self, tree: Tree) -> str:
-        lines: list[str] = []
-        lines.append(self._title_line(tree))
+        lines = [self._title_line(tree)]
         headings = self._headings(tree)
         if headings:
             lines.append(headings)
+        lines.extend(self._dialogs(tree))
         for form_line in self._forms(tree):
             lines.append(form_line)
         actions = self._actions(tree)
@@ -83,7 +100,12 @@ class RuleSummariser:
         for s in status:
             if s.name:
                 lines.append(f"Status message: {s.name}.")
-        return " ".join(line for line in lines if line)
+        words = " ".join(n.name for n in tree.by_role(*TEXT_ROLES)).split()
+        if len(words) > SHORT_TEXT:
+            lines.append(f"{len(words)} words of text. Say 'read text' to hear them.")
+        elif words:
+            lines.append(f"Text: {' '.join(words)}.")
+        return re.sub(r"([.?!])\.(?=\s|$)", r"\1", " ".join(line for line in lines if line))
 
     def _title_line(self, tree: Tree) -> str:
         landmarks = [n for n in tree.landmarks() if n.role not in {"form", "search"}]
@@ -106,12 +128,14 @@ class RuleSummariser:
         return line
 
     def _headings(self, tree: Tree) -> str:
-        form_names = {n.name for n in tree.by_role("form", "search") if n.name}
+        said_elsewhere = {
+            n.name for n in tree.by_role("form", "search", "dialog", "region", "link", "button")
+        }
         title = (tree.title or "").lower()
         hs = [
             h
             for h in tree.headings()
-            if h.name not in form_names and not (h.level == 1 and h.name.lower() in title)
+            if h.name not in said_elsewhere and not (h.level == 1 and h.name.lower() in title)
         ]
         if not hs:
             return ""
@@ -123,6 +147,9 @@ class RuleSummariser:
             line += f", and {more} more"
         return line + "."
 
+    def _dialogs(self, tree: Tree) -> list[str]:
+        return [f"A dialog is open: {d.name or 'unnamed'}." for d in tree.by_role("dialog")]
+
     def _forms(self, tree: Tree) -> list[str]:
         out = []
         for form_ref, members in tree.forms().items():
@@ -133,47 +160,46 @@ class RuleSummariser:
                 continue
             button_names = _join([b.name or "unlabelled" for b in buttons])
             if form and form.role == "search":
-                parts = [_field_phrase(f) for f in fields]
-                line = f"Search: {_join(parts)}"
+                parts = _field_phrases(fields)
+                line = f"Search: {'; '.join(parts)}"
                 if buttons:
                     line += f", button {button_names}"
                 out.append(line + ".")
                 continue
             label = f"Form {form.name}" if form and form.name else "A form"
             required = sum(1 for f in fields if f.required)
-            head = f"{label}, {len(fields)} fields"
+            head = f"{label}, {len(fields)} field{'' if len(fields) == 1 else 's'}"
             if required:
                 head += f", {required} required"
-            parts = [_field_phrase(f) for f in fields]
-            line = f"{head}: {_join(parts)}." if parts else head + "."
+            parts = _field_phrases(fields)
+            line = f"{head}: {'; '.join(parts)}." if parts else head + "."
             if buttons:
                 line += f" Then {'button' if len(buttons) == 1 else 'buttons'} {button_names}."
             out.append(line)
         return out
 
     def _actions(self, tree: Tree) -> str:
+        """Controls outside forms. Every link lands in exactly one group, so none is uncounted."""
         in_form = {m.ref for members in tree.forms().values() for m in members}
-        buttons = [n for n in tree.by_role("button") if n.ref not in in_form]
-        main_links = [
-            n
-            for n in tree.by_role("link")
-            if n.landmark and n.landmark.startswith(("main", "region", "complementary"))
-        ]
-        loose_links = [n for n in tree.by_role("link") if not n.landmark]
         parts = []
+        loose = [n for n in tree.fields() if n.ref not in in_form]
+        if loose:
+            parts.append(f"Fields: {'; '.join(_field_phrases(loose))}.")
+        buttons = [n for n in tree.by_role("button") if n.ref not in in_form]
         if buttons:
             parts.append(f"Buttons: {_join([self._button_phrase(b) for b in buttons])}.")
-        for label, links in (("In the main content, links", main_links), ("Links", loose_links)):
-            if not links:
-                continue
-            shown = links[: self.link_budget]
-            text = _join([link.name or "unnamed" for link in shown])
-            more = len(links) - len(shown)
-            s = f"{label}: {text}"
-            if more > 0:
-                s += f", and {more} more. Say 'list links' to hear them all"
-            parts.append(s + ".")
+        links = [n for n in tree.by_role("link") if not _in(n, "navigation")]
+        main = [n for n in links if _in(n, "main", "region", "complementary", "dialog", "form")]
+        other = [n for n in links if n not in main]
+        for label, group in (("Links in the content", main), ("Other links", other)):
+            if group:
+                parts.append(f"{label}: {self._links(group)}.")
         return " ".join(parts)
+
+    def _links(self, links: list[Node]) -> str:
+        shown = _join([link.name or "unnamed" for link in links[: self.link_budget]])
+        more = len(links) - self.link_budget
+        return shown + (f", and {more} more. Say 'list links' to hear them all" if more > 0 else "")
 
     def _button_phrase(self, b: Node) -> str:
         s = b.name or "unlabelled"
@@ -186,21 +212,19 @@ class RuleSummariser:
         return s
 
     def _navigation(self, tree: Tree) -> list[str]:
-        out = []
-        navs = [n for n in tree.landmarks() if n.role == "navigation"]
-        for nav in navs:
-            key = f"navigation {nav.name}" if nav.name else "navigation"
-            links = [n for n in tree.by_role("link") if n.landmark == key]
-            if not links:
-                continue
-            shown = links[: self.link_budget]
-            label = f"{nav.name} navigation" if nav.name else "Navigation"
-            s = f"{label}: {_join([link.name for link in shown])}"
-            more = len(links) - len(shown)
-            if more > 0:
-                s += f", and {more} more"
-            out.append(s + ".")
-        return out
+        groups: dict[str, list[Node]] = {}
+        for link in tree.by_role("link"):
+            if _in(link, "navigation"):
+                groups.setdefault(link.landmark or "", []).append(link)
+        return [
+            f"{(key.removeprefix('navigation') + ' navigation').strip().capitalize()}: "
+            f"{self._links(links)}."
+            for key, links in groups.items()
+        ]
+
+
+def _in(node: Node, *roles: str) -> bool:
+    return (node.landmark or "").split(" ")[0] in roles
 
 
 def tree_as_text(tree: Tree) -> str:

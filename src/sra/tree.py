@@ -73,6 +73,7 @@ class Node:
     description: str | None = None
     input_type: str | None = None
     options: tuple[str, ...] = ()
+    group: str | None = None
 
     @property
     def interactive(self) -> bool:
@@ -115,7 +116,7 @@ class Node:
         parts: list[str] = []
         if self.role == "heading":
             parts.append(f"heading level {self.level or 2}")
-        elif self.role in {"paragraph", "listitem", "cell", "columnheader", "rowheader"}:
+        elif self.role in {"paragraph", "listitem", "cell", "columnheader", "rowheader", "text"}:
             pass
         else:
             parts.append(self.role.replace("_", " "))

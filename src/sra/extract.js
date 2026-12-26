@@ -156,6 +156,19 @@
     if (!el.dataset.sraRef) { el.dataset.sraRef = "e" + next; next += 1; }
     return el.dataset.sraRef;
   }
+  // The question a control belongs to: "Right to work: Yes" rather than just "Yes".
+  function groupOf(el) {
+    const g = el.closest("fieldset, [role=group], [role=radiogroup]");
+    return g && g !== el ? name(g, "group") : "";
+  }
+  const CONTROLS = "a[href], button, input:not([type=hidden]), select, textarea, summary, [role]";
+  const describing = new Set(Array.from(document.querySelectorAll("[aria-describedby]"))
+    .flatMap(e => e.getAttribute("aria-describedby").split(/\s+/)));
+  const NAMING_TAGS = new Set(["label", "legend", "caption", "figcaption", "option", "datalist"]);
+  function ownText(el) {
+    return clean(Array.from(el.childNodes).filter(c => c.nodeType === Node.TEXT_NODE)
+      .map(c => c.nodeValue).join(" "));
+  }
   function landmarkOf(el) {
     let p = el.parentElement;
     while (p) {
@@ -182,12 +195,12 @@
       const onlyChild = TEXT_ROLES.has(r) && el.children.length === 1 && clean(text(el)) === clean(text(el.children[0]))
         && role(el.children[0]) && !TEXT_ROLES.has(role(el.children[0]));
       const n = name(el, r);
-      const emit = !onlyChild && (n || !TEXT_ROLES.has(r));
+      const emit = !onlyChild && (n || !(TEXT_ROLES.has(r) || r === "status" || r === "alert"));
       if (emit) {
         const node = {
           ref: ref(el), role: r === "form_unnamed" ? "form" : r, name: n, tag: tag,
           states: states(el, r), level: null, landmark: landmarkOf(el), form: "",
-          value: value(el, r), href: "", description: describedBy(el), input_type: null, options: [],
+          value: value(el, r), href: "", description: describedBy(el), input_type: null, options: [], group: "",
         };
         if (r === "heading") node.level = parseInt(el.getAttribute("aria-level") || tag.slice(1), 10) || 2;
         if (r === "link") node.href = el.getAttribute("href") || "";
@@ -195,23 +208,42 @@
         if (tag === "button") node.input_type = el.form ? el.type : "button";
         if (tag === "select") node.options = Array.from(el.options).map(o => clean(o.textContent));
         if (r === "list" && !n) node.name = el.children.length + " items";
-        if (["input", "select", "textarea", "button"].includes(tag)) node.form = formOf(el);
+        if (["input", "select", "textarea", "button"].includes(tag)) {
+          node.form = formOf(el);
+          node.group = groupOf(el);
+        }
         if (TEXT_ROLES.has(r) && tag !== "li") {
           // Text blocks: emit the text but do not descend, unless they hold controls.
           node.form = "";
           nodes.push(node);
-          if (!el.querySelector("a[href], button, input, select, textarea, [role]")) return;
-          node.name = clean(Array.from(el.childNodes).filter(c => c.nodeType === Node.TEXT_NODE).map(c => c.nodeValue).join(" "));
+          if (!el.querySelector(CONTROLS)) return;
+          node.name = ownText(el);
           if (!node.name) nodes.pop();
         } else if (tag === "li") {
-          const own = clean(Array.from(el.childNodes).filter(c => c.nodeType === Node.TEXT_NODE).map(c => c.nodeValue).join(" "));
+          const own = ownText(el);
           if (own) { node.name = own; nodes.push(node); }
         } else {
           nodes.push(node);
         }
       }
       if (["button", "a", "select", "textarea", "input", "img", "summary"].includes(tag) && !(tag === "a" && el.querySelector("input, button, select"))) return;
-      if (["heading", "link", "button", "img"].includes(r) && tag !== "summary") return;
+      if (["link", "button", "img"].includes(r) && tag !== "summary") return;
+      // A heading may wrap the link or accordion button the user needs.
+      if (["heading", "status", "alert"].includes(r) && !el.querySelector(CONTROLS)) return;
+      if (r === "heading") {
+        for (const c of el.querySelectorAll("a[href], button")) walk(c);
+        return;
+      }
+    } else if (!r && !NAMING_TAGS.has(tag) && !describing.has(el.id)) {
+      // Loose text in a div, span, dt or dd is read out too.
+      const whole = !el.querySelector(CONTROLS + ", h1, h2, h3, h4, h5, h6, p, li, div, td, dt, dd, label");
+      const t = whole ? clean(text(el)) : ownText(el);
+      if (t) {
+        nodes.push({ ref: ref(el), role: "text", name: t, tag: tag, states: [], level: null,
+          landmark: landmarkOf(el), form: "", value: "", href: "", description: "",
+          input_type: null, options: [], group: "" });
+      }
+      if (whole) return;
     }
     for (const child of el.children) walk(child);
   }

@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 
 from sra.actions import Action, propose, propose_action
 from sra.browser import Browser, BrowserError
-from sra.summarise import RuleSummariser, Summariser, tree_as_text
+from sra.summarise import TEXT_ROLES, RuleSummariser, Summariser, tree_as_text
 from sra.tree import Tree
 
 # A yes must be the whole utterance. "ok, don't" and "go to Parking" are not a yes.
@@ -112,8 +112,9 @@ class Agent:
         if low in {"help", "what can i say"}:
             return (
                 "Say 'read page' for a summary, 'list links', 'list headings', 'list forms' "
-                "or 'list buttons' for detail, 'read everything' for the whole page, or an "
-                "action like 'click Send message' or 'type Ada into Full name'. I always ask "
+                "or 'list buttons' for detail, 'read text' for the words, 'read everything' for "
+                "the whole page, or an action like 'click Send message' or 'type Ada into Full "
+                "name'. I always ask "
                 "before acting."
             )
         if low in {
@@ -144,6 +145,9 @@ class Agent:
                 for n in fields
             ]
             return f"{len(fields)} fields: " + "; ".join(parts) + "."
+        if low in {"read text", "read the text"}:
+            text = [n.name for n in tree.by_role(*TEXT_ROLES) if n.name]
+            return " ".join(text) or "There is no other text on this page."
         if low in {"read everything", "read all", "read the whole page"}:
             return tree_as_text(tree).replace("\n", ". ")
         proposal = propose(tree, text)
