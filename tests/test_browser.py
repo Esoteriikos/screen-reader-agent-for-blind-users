@@ -7,15 +7,9 @@ import pathlib
 import pytest
 
 from sra.agent import Agent
-from sra.browser import PlaywrightBrowser
 
+pytestmark = pytest.mark.browser
 PAGES = pathlib.Path(__file__).resolve().parent.parent / "fixtures" / "pages"
-
-
-@pytest.fixture(scope="module")
-def browser():
-    with PlaywrightBrowser() as b:
-        yield b
 
 
 def test_tree_has_roles_names_states(browser) -> None:

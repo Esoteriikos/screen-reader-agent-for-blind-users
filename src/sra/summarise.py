@@ -1,14 +1,11 @@
 """Turn an accessibility tree into a short spoken summary.
 
-Three summarisers share one interface:
+Two summarisers share one interface:
 
-- ``RuleSummariser``: no model, fixed shape, the default. Its shape gives the
-  coverage guarantee: every form field and every button is always named;
-  links in the main landmark are named up to a budget; whatever is cut is
-  counted so the user can ask for it.
-- ``ModelSummariser``: any OpenAI-compatible chat endpoint. The tree is given
-  as text and the model is asked for the same shape. Never used in tests.
-- ``ScriptedSummariser``: returns canned text keyed by page title, for tests.
+- ``ModelSummariser``: any OpenAI-compatible chat endpoint, normally vLLM.
+- ``RuleSummariser``: the offline mode. It has a fixed shape: every form field
+  and every button is always named; links in the main landmark are named up to
+  a budget; whatever is cut is counted so the user can ask for it.
 """
 
 from __future__ import annotations
@@ -16,7 +13,6 @@ from __future__ import annotations
 import json
 import os
 import urllib.request
-from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Protocol
 
@@ -207,20 +203,6 @@ class RuleSummariser:
         return out
 
 
-@dataclass
-class ScriptedSummariser:
-    """Canned summaries for tests, keyed by page title; falls back to rules."""
-
-    script: dict[str, str] | Callable[[Tree], str]
-
-    def summarise(self, tree: Tree) -> str:
-        if callable(self.script):
-            return self.script(tree)
-        if tree.title in self.script:
-            return self.script[tree.title]
-        return RuleSummariser().summarise(tree)
-
-
 def tree_as_text(tree: Tree) -> str:
     """The tree as one line per node, the way the model and the baseline see it."""
     return "\n".join(f"[{n.ref}] {n.spoken()}" for n in tree.nodes)
@@ -287,6 +269,4 @@ def make_summariser(kind: str) -> Summariser:
         return RuleSummariser()
     if kind == "model":
         return ModelSummariser(fallback=RuleSummariser())
-    if kind == "scripted":
-        return ScriptedSummariser({})
-    raise ValueError(f"unknown summariser {kind!r}; use rule, model or scripted")
+    raise ValueError(f"unknown summariser {kind!r}; use rule or model")

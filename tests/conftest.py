@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import pytest
 
+from sra.browser import PlaywrightBrowser
 from sra.tree import Node, Tree
 
 
@@ -127,3 +128,10 @@ def contact_tree() -> Tree:
 @pytest.fixture
 def tree() -> Tree:
     return contact_tree()
+
+
+@pytest.fixture(scope="session")
+def browser():
+    """One Chromium for the whole run; starting and stopping it is the slow part."""
+    with PlaywrightBrowser() as b:
+        yield b

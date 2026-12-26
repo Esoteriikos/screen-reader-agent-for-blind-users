@@ -2,14 +2,13 @@
 
 from __future__ import annotations
 
+from doubles import CannedSummariser, RecordingBrowser
 from sra.agent import Agent
-from sra.fake import FakeBrowser
-from sra.summarise import ScriptedSummariser
 
 
 def make(tree):
-    browser = FakeBrowser(tree)
-    agent = Agent(browser, ScriptedSummariser({tree.title: "Canned summary."}))
+    browser = RecordingBrowser(tree)
+    agent = Agent(browser, CannedSummariser({tree.title: "Canned summary."}))
     agent.open(tree.url)
     return browser, agent
 

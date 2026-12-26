@@ -1,14 +1,15 @@
-"""A browser that records what the agent asked it to do. For tests and the dry run."""
+"""Test doubles: a browser that records what it was asked to do, and canned summaries."""
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
+from sra.summarise import RuleSummariser
 from sra.tree import Node, Tree
 
 
 @dataclass
-class FakeBrowser:
+class RecordingBrowser:
     tree: Tree
     actions: list[tuple[str, ...]] = field(default_factory=list)
     _url: str = ""
@@ -27,8 +28,6 @@ class FakeBrowser:
         return n
 
     def _replace(self, ref: str, **changes: object) -> None:
-        from dataclasses import replace
-
         self.tree.nodes = [replace(n, **changes) if n.ref == ref else n for n in self.tree.nodes]
 
     def click(self, ref: str) -> None:
@@ -63,3 +62,13 @@ class FakeBrowser:
 
     def close(self) -> None:
         pass
+
+
+@dataclass
+class CannedSummariser:
+    """Fixed summaries keyed by page title; other pages get the rule-based one."""
+
+    by_title: dict[str, str]
+
+    def summarise(self, tree: Tree) -> str:
+        return self.by_title.get(tree.title) or RuleSummariser().summarise(tree)
