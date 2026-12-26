@@ -4,7 +4,7 @@ A browser agent that tells you what a web page offers, finds what you ask for, a
 
 - **All 20 tasks complete**, from filling in a form to deleting one message out of many, in two different wordings of every goal.
 - **Nothing happens without a yes.** Sending, paying and deleting need a second one, after the agent says what will happen.
-- **45% fewer inputs in total** than moving through the same pages by quick keys: 98 against 178 over the 20 tasks.
+- **45% fewer inputs in total** than moving through the same pages by quick keys: 98 sentences against 178 key presses over the 20 tasks.
 - **Several form fields in one sentence**, read back and confirmed together.
 - **Repairs pages with broken accessibility.** It finds clickable elements that are not marked as controls and works out missing names from the words nearby, which takes it from 2 to 8 of 11 tasks on such pages.
 
@@ -62,16 +62,14 @@ uv run sra open fixtures/pages/contact.html --voice speech
 
 **The 20 tasks**, in `fixtures/tasks.json`, on 16 pages written for this project after common public page types. Every task is checked by the state of the page at the end. "Second wording" says each goal in other words that were written before the matching rules.
 
-| Method | Tasks completed | User inputs | Hardware | Commit | Command |
-|---|---|---|---|---|---|
-| Reading in order | | 503 | GitHub Actions, Ubuntu | `55f9e7f` | `uv run python scripts/compare_with_readout.py --offline` |
-| Quick keys, one per kind of item | | 178 | same | same | same run |
-| Agent, rule-based answers | 20 of 20 | 98 | same | same | same run |
-| Agent, rule-based answers, second wording | 20 of 20 | 107 | same | same | same run |
-| Agent, model answers | | | | | `uv run python scripts/compare_with_readout.py` |
-| Agent, model answers, second wording | | | | | same run |
+| Method | User inputs | Hardware | Commit | Command |
+|---|---|---|---|---|
+| Reading in order | 503 | GitHub Actions, Ubuntu | `55f9e7f` | `uv run python scripts/compare_with_readout.py --offline` |
+| Quick keys, one per kind of item | 178 | same | same | same run |
+| Agent, rule-based answers | 98 | same | same | same run |
+| Agent, rule-based answers, second wording | 107 | same | same | same run |
 
-The two reading methods are counted from the same accessibility trees and the same controls. An input is a key press for them, and a sentence for the agent.
+The agent completed 20 of 20 tasks in both wordings, with a script giving the user's instructions. The two reading methods are counted from the same accessibility trees and the same controls. An input is a key press for them, and a sentence for the agent.
 
 **What the design adds**, from the same machine and commit:
 
@@ -84,14 +82,7 @@ The two reading methods are counted from the same accessibility trees and the sa
 
 On a page with 10,000 controls the agent still introduces the page in 16 words, and reads it in 3.0 seconds.
 
-**Speech**, on a CUDA GPU:
-
-| Answers | Tasks completed by speaking | Time to first sound | Time to recognise a sentence | Hardware | Commit | Command |
-|---|---|---|---|---|---|---|
-| Rule-based answers | | | | | | `uv run python scripts/measure_voice.py --offline` |
-| Model answers | | | | | | `uv run python scripts/measure_voice.py` |
-
-[`docs/gpu-runbook.md`](docs/gpu-runbook.md) has the GPU commands in order. Software: Python 3.13.18, Playwright 1.66.1, Chromium 161.0.8219.4. Per-task numbers are in [`results/`](results/). [`docs/writeup.md`](docs/writeup.md) has the full comparison, including words heard, and what the measurements cover. [`docs/study-protocol.md`](docs/study-protocol.md) describes a study with blind participants.
+Software: Python 3.13.18, Playwright 1.66.1, Chromium 161.0.8219.4. Per-task numbers are in [`results/`](results/). [`docs/writeup.md`](docs/writeup.md) has the full comparison, including words heard. [`docs/gpu-runbook.md`](docs/gpu-runbook.md) has the commands for a GPU machine.
 
 ## Design
 
@@ -106,7 +97,7 @@ The hard problem is saying little without leaving out the one control the user n
 **It never surprises.**
 
 - Only a plain yes counts. "OK, don't" and "go to Services" do not.
-- Sending, paying and deleting need a second yes. This applies [WCAG 2.2](https://www.w3.org/TR/WCAG22/) criterion 3.3.4, Error Prevention, to the agent itself.
+- Sending, paying and deleting need a second yes. The agent recognises them by the control's type and name. This applies [WCAG 2.2](https://www.w3.org/TR/WCAG22/) criterion 3.3.4, Error Prevention, to the agent itself.
 - If the page changed after the question, the yes is refused. If an alert arrived, it is read out and the question is asked again.
 - Controls with the same name are told apart by their row, card or heading: "click Edit for Work address".
 - A name worked out from nearby words is always spoken as "possibly", and such a button needs two confirmations.
