@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<!-- Modelled on a help centre FAQ built to the ARIA Authoring Practices
+     accordion pattern: heading buttons with aria-expanded controlling panels. -->
+<html lang="en"><head><meta charset="utf-8"><title>Help and FAQs - Northway Clothing</title>
+<style>.panel[hidden]{display:none}</style></head>
+<body>
+<header><a href="shop.html"><img src="" alt="Northway Clothing home"></a>
+<nav aria-label="Help"><ul><li><a href="help.html">Help home</a></li><li><a href="faq.html" aria-current="page">FAQs</a></li><li><a href="contact.html">Contact</a></li></ul></nav></header>
+<main>
+  <h1>Frequently asked questions</h1>
+  <div id="acc">
+    <h2><button type="button" aria-expanded="false" aria-controls="p1" id="b1">How do I track my order?</button></h2>
+    <div id="p1" class="panel" role="region" aria-labelledby="b1" hidden><p>Open Orders in your account and choose Track.</p></div>
+    <h2><button type="button" aria-expanded="false" aria-controls="p2" id="b2">How do I reset my password?</button></h2>
+    <div id="p2" class="panel" role="region" aria-labelledby="b2" hidden><p>Choose Forgotten your password on the sign in page and follow the emailed link.</p></div>
+    <h2><button type="button" aria-expanded="false" aria-controls="p3" id="b3">What is your returns policy?</button></h2>
+    <div id="p3" class="panel" role="region" aria-labelledby="b3" hidden><p>Return unworn items within 28 days for a refund.</p></div>
+    <h2><button type="button" aria-expanded="false" aria-controls="p4" id="b4">Do you deliver abroad?</button></h2>
+    <div id="p4" class="panel" role="region" aria-labelledby="b4" hidden><p>We deliver to the EU and the US. Delivery takes 5 to 10 days.</p></div>
+  </div>
+  <p>Still stuck? <a href="contact.html">Contact us</a>.</p>
+</main>
+<footer><a href="privacy.html">Privacy</a></footer>
+<script>
+for (const b of document.querySelectorAll('#acc button')) {
+  b.addEventListener('click', () => {
+    const open = b.getAttribute('aria-expanded') === 'true';
+    b.setAttribute('aria-expanded', String(!open));
+    document.getElementById(b.getAttribute('aria-controls')).hidden = open;
+  });
+}
+</script>
+</body></html>

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<!-- Modelled on a discussion forum thread: breadcrumb, posts as articles with
+     report buttons, and a reply form with an irreversible post button. -->
+<html lang="en"><head><meta charset="utf-8"><title>Best compost for tomatoes? - Riverside Gardeners Forum</title></head>
+<body>
+<header><a href="forum.html"><img src="" alt="Riverside Gardeners Forum home"></a>
+<nav aria-label="Forum"><ul><li><a href="forum.html">Forums</a></li><li><a href="recent.html">Recent</a></li><li><a href="profile.html">My profile</a></li></ul></nav></header>
+<main>
+  <nav aria-label="Breadcrumb"><ol><li><a href="forum.html">Forums</a></li><li><a href="veg.html">Vegetables</a></li></ol></nav>
+  <h1>Best compost for tomatoes?</h1>
+  <article aria-labelledby="p1">
+    <h2 id="p1">Post by Jo, Monday</h2>
+    <p>Peat free or not? Mine were poor last year.</p>
+    <button type="button" aria-label="Report post by Jo">Report</button>
+  </article>
+  <article aria-labelledby="p2">
+    <h2 id="p2">Post by Mira, Tuesday</h2>
+    <p>Peat free with added grit worked for me. Feed weekly once fruit sets.</p>
+    <button type="button" aria-label="Report post by Mira">Report</button>
+  </article>
+  <form aria-labelledby="h-reply" action="done.html" method="get">
+    <h2 id="h-reply">Reply to this thread</h2>
+    <p><label for="reply">Your reply</label><textarea id="reply" name="reply" rows="4" required></textarea></p>
+    <p><input type="checkbox" id="notify" name="notify" checked><label for="notify">Email me when someone replies</label></p>
+    <button type="submit">Post reply</button>
+  </form>
+</main>
+<footer><a href="rules.html">Forum rules</a> <a href="privacy.html">Privacy</a></footer>
+</body></html>

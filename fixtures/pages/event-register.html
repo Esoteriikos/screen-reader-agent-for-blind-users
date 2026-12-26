@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<!-- Modelled on an event ticketing registration form: ticket type radios,
+     a number field, attendee details, a required terms checkbox and an
+     irreversible Register button. -->
+<html lang="en"><head><meta charset="utf-8"><title>Register - Riverside Science Festival</title></head>
+<body>
+<header><a href="festival.html"><img src="" alt="Riverside Science Festival home"></a></header>
+<main>
+  <h1>Register for the opening lecture</h1>
+  <p>Saturday 14 March, 7pm, Town Hall. Free and paid tickets available.</p>
+  <form aria-label="Registration" action="done.html" method="get">
+    <fieldset><legend>Ticket type</legend>
+      <p><input type="radio" id="standard" name="ticket" value="standard" checked><label for="standard">Standard, free</label></p>
+      <p><input type="radio" id="supporter" name="ticket" value="supporter"><label for="supporter">Supporter, £10</label></p>
+    </fieldset>
+    <p><label for="count">Number of tickets</label><input id="count" name="count" type="number" min="1" max="6" value="1"></p>
+    <p><label for="name">Your name</label><input id="name" name="name" required></p>
+    <p><label for="email">Email address</label><input id="email" name="email" type="email" required></p>
+    <p><input type="checkbox" id="terms" name="terms" required><label for="terms">I agree to the terms and conditions</label></p>
+    <button type="submit">Register</button>
+  </form>
+  <p><a href="terms.html">Read the terms and conditions</a></p>
+</main>
+<footer><a href="privacy.html">Privacy</a></footer>
+</body></html>

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<!-- Modelled on a webmail inbox: folder navigation, a compose button, a table
+     of messages with a link per subject and a labelled delete button per row,
+     and a status region. -->
+<html lang="en"><head><meta charset="utf-8"><title>Inbox (3) - Riverside Mail</title></head>
+<body>
+<header><a href="inbox.html"><img src="" alt="Riverside Mail home"></a>
+  <form role="search" aria-label="Search mail" action="done.html"><label for="q">Search mail</label><input id="q" name="q" type="search"><button type="submit">Search</button></form>
+</header>
+<nav aria-label="Folders"><ul><li><a href="inbox.html" aria-current="page">Inbox</a></li><li><a href="sent.html">Sent</a></li><li><a href="drafts.html">Drafts</a></li><li><a href="trash.html">Trash</a></li></ul></nav>
+<main>
+  <h1>Inbox</h1>
+  <button type="button" onclick="document.getElementById('status').textContent='New message window opened.'">Compose</button>
+  <table id="msgs"><caption>3 messages</caption>
+    <tr><th>From</th><th>Subject</th><th>Date</th><th>Actions</th></tr>
+    <tr><td>Riverside Council</td><td><a href="msg-1.html">Your parking permit is ready</a></td><td>Today</td><td><button type="button" aria-label="Delete message from Riverside Council">Delete</button></td></tr>
+    <tr><td>Northway Clothing</td><td><a href="msg-2.html">Your order has shipped</a></td><td>Yesterday</td><td><button type="button" aria-label="Delete message from Northway Clothing">Delete</button></td></tr>
+    <tr><td>Sam Patel</td><td><a href="msg-3.html">Lunch on Friday?</a></td><td>Monday</td><td><button type="button" aria-label="Delete message from Sam Patel">Delete</button></td></tr>
+  </table>
+  <p id="status" role="status"></p>
+</main>
+<footer><a href="privacy.html">Privacy</a></footer>
+<script>
+for (const b of document.querySelectorAll('#msgs button')) {
+  b.addEventListener('click', () => {
+    const row = b.closest('tr'); const from = row.cells[0].textContent;
+    row.remove();
+    document.getElementById('status').textContent = 'Message from ' + from + ' moved to Trash.';
+  });
+}
+</script>
+</body></html>

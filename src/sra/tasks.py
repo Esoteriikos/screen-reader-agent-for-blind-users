@@ -1,0 +1,152 @@
+"""The task set: what each task needs, how it is driven, and how success is checked.
+
+The driver plays a user who knows the goal and the name of each control. If a
+control has not been named since the page loaded, the driver first asks for the
+matching list, as a user would have to. It says yes only to a proposal for the
+control the task expects, so a wrong proposal fails the task.
+"""
+
+from __future__ import annotations
+
+import json
+import pathlib
+import re
+from collections.abc import Callable
+from dataclasses import dataclass, field
+
+from sra.agent import Agent
+from sra.browser import Browser
+from sra.summarise import Summariser
+from sra.tree import Node, Tree
+
+MAX_CONFIRMATIONS = 3
+
+
+@dataclass(frozen=True)
+class Step:
+    say: str
+    role: str
+    name: str
+
+
+@dataclass(frozen=True)
+class Task:
+    id: str
+    page: str
+    goal: str
+    steps: tuple[Step, ...]
+    success: dict[str, list[str]]
+
+    def failures(self, url: str, text: str) -> list[str]:
+        """What is wrong with the end state. An empty list is success."""
+        out = [f"address lacks {s!r}" for s in self.success.get("url", []) if s not in url]
+        out += [f"address has {s!r}" for s in self.success.get("url_not", []) if s in url]
+        out += [f"page lacks {s!r}" for s in self.success.get("text", []) if s not in text]
+        out += [f"page has {s!r}" for s in self.success.get("text_not", []) if s in text]
+        return out
+
+
+@dataclass
+class Act:
+    """One performed step: the page as it was, and the control that was used."""
+
+    tree: Tree
+    ref: str
+    in_summary: bool
+    new_page: bool
+
+
+@dataclass
+class TaskResult:
+    task: Task
+    failures: list[str] = field(default_factory=list)
+    acts: list[Act] = field(default_factory=list)
+    words: int = 0
+    inputs: int = 0
+    model_failures: int = 0
+    final: Tree | None = None
+
+    @property
+    def ok(self) -> bool:
+        return not self.failures
+
+    @property
+    def not_in_summary(self) -> list[str]:
+        return [n.name for a in self.acts if not a.in_summary and (n := a.tree.find(a.ref))]
+
+
+def load_tasks(path: str | pathlib.Path) -> list[Task]:
+    raw = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
+    return [Task(**{**t, "steps": tuple(Step(**s) for s in t["steps"])}) for t in raw]
+
+
+def names(text: str, node: Node) -> bool:
+    """The text says this control's exact name, and its question if it has one.
+
+    Whole words and the same capitals, so that a field called "To" is not
+    counted as named by any sentence with "to" in it.
+    """
+    wanted = [node.name, *([node.group] if node.group else [])]
+    return all(re.search(rf"(?<!\w){re.escape(w)}(?!\w)", text) for w in wanted)
+
+
+def _list_command(role: str) -> str:
+    return {"link": "list links", "button": "list buttons"}.get(role, "list fields")
+
+
+def _find(tree: Tree, step: Step) -> Node | None:
+    return next((n for n in tree.by_role(step.role) if n.name == step.name), None)
+
+
+def run_task(
+    task: Task,
+    pages: pathlib.Path,
+    browser: Browser,
+    summariser: Summariser,
+    log: Callable[[str], None] | None = None,
+) -> TaskResult:
+    result = TaskResult(task)
+    agent = Agent(browser, summariser)
+
+    def tell(words: str) -> str:
+        result.inputs += 1
+        reply = agent.handle(words)
+        if log:
+            log(f"You: {words}")
+            log(f"Agent: {reply}")
+        return reply
+
+    summary = agent.open(str(pages / task.page))
+    if log:
+        log(f"Agent: {summary}")
+    heard, new_page = summary, True
+    for step in task.steps:
+        tree = agent.tree
+        assert tree is not None
+        node = _find(tree, step)
+        if node is None:
+            result.failures.append(f"no {step.role} called {step.name!r} on the page")
+            break
+        in_summary = names(heard, node)
+        if not in_summary:
+            heard += " " + tell(_list_command(step.role))
+        reply = tell(step.say)
+        if agent.pending is None or agent.pending.ref != node.ref:
+            result.failures.append(f"{step.say!r} did not propose {step.name!r}: {reply}")
+            break
+        for _ in range(MAX_CONFIRMATIONS):
+            if agent.pending is None:
+                break
+            reply = tell("yes")
+        result.acts.append(Act(tree, node.ref, in_summary, new_page))
+        if agent.pending is not None or not reply.startswith("Done"):
+            result.failures.append(f"{step.say!r} was not carried out: {reply}")
+            break
+        new_page = agent.tree is not None and agent.tree.url != tree.url
+        heard = reply if new_page else f"{heard} {reply}"
+    if result.ok:
+        result.failures = task.failures(browser.url(), browser.text())
+    result.words = agent.words_said()
+    result.model_failures = agent.model_failures
+    result.final = agent.tree
+    return result

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<!-- Modelled on a public library catalogue results page: search box, a
+     filter form with checkboxes and a sort drop-down, a results list, and
+     pagination. -->
+<html lang="en"><head><meta charset="utf-8"><title>Search results for "gardening" - Riverside Libraries</title></head>
+<body>
+<header><a href="library.html"><img src="" alt="Riverside Libraries home"></a>
+  <form role="search" aria-label="Catalogue search" action="search-results.html">
+    <label for="q">Search the catalogue</label><input id="q" name="q" type="search" value="gardening"><button type="submit">Search</button>
+  </form>
+</header>
+<main>
+  <h1>Search results for "gardening"</h1>
+  <p>38 results.</p>
+  <form aria-labelledby="h-filter" action="done.html" method="get">
+    <h2 id="h-filter">Filter results</h2>
+    <fieldset><legend>Availability</legend>
+      <p><input type="checkbox" id="avail" name="avail"><label for="avail">Available now</label></p>
+      <p><input type="checkbox" id="ebook" name="ebook"><label for="ebook">E-books only</label></p>
+    </fieldset>
+    <p><label for="sort">Sort by</label><select id="sort" name="sort"><option>Relevance</option><option>Newest first</option><option>Title A to Z</option></select></p>
+    <button type="submit">Apply filters</button>
+  </form>
+  <h2>Results</h2>
+  <ol>
+    <li><a href="item-1.html">The Well-Tempered Garden</a>, Christopher Lloyd, 1970</li>
+    <li><a href="item-2.html">RHS Encyclopedia of Gardening</a>, 2012</li>
+    <li><a href="item-3.html">Gardening for Wildlife</a>, Adrian Thomas, 2017</li>
+    <li><a href="item-4.html">The Garden Jungle</a>, Dave Goulson, 2019</li>
+    <li><a href="item-5.html">Veg in One Bed</a>, Huw Richards, 2019</li>
+  </ol>
+  <nav aria-label="Pagination">
+    <ul><li><a href="search-results.html?page=1" aria-current="page">1</a></li><li><a href="search-results.html?page=2">2</a></li><li><a href="search-results.html?page=3">3</a></li><li><a href="search-results.html?page=2">Next page</a></li></ul>
+  </nav>
+</main>
+<footer><a href="privacy.html">Privacy</a></footer>
+</body></html>
