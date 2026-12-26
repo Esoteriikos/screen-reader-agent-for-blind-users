@@ -67,7 +67,7 @@ select = ["E", "F", "I", "UP", "B", "SIM"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["tests"]
+pythonpath = ["tests", "scripts"]
 markers = [
   "browser: drives a real Chromium through Playwright",
   "gpu: needs CUDA",
