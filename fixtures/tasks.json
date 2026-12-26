@@ -3,6 +3,7 @@
     "id": "contact-form",
     "page": "contact.html",
     "goal": "Send the council a message about a parking fine.",
+    "other_goal": "I want to complain to the council about a parking ticket.",
     "steps": [
       {
         "say": "type Ada Lovelace into Full name",
@@ -46,6 +47,7 @@
     "id": "contact-accessibility",
     "page": "contact.html",
     "goal": "Find the accessibility statement.",
+    "other_goal": "How accessible is this website?",
     "steps": [
       {
         "say": "open Accessibility statement",
@@ -66,6 +68,7 @@
     "id": "news-exam-story",
     "page": "news.html",
     "goal": "Open the story about exam results day.",
+    "other_goal": "What do pupils need to know about getting their grades?",
     "steps": [
       {
         "say": "open Exam results day: what to expect",
@@ -86,6 +89,7 @@
     "id": "news-chip-story",
     "page": "news.html",
     "goal": "Open the story about the chip shortage, far down the page.",
+    "other_goal": "Is there any news about car makers and chips?",
     "steps": [
       {
         "say": "open Chip shortage eases for carmakers",
@@ -106,6 +110,7 @@
     "id": "shop-add-to-basket",
     "page": "shop-product.html",
     "goal": "Add two medium jumpers to the basket.",
+    "other_goal": "Buy two of these in a medium.",
     "steps": [
       {
         "say": "choose Medium in Size",
@@ -133,6 +138,7 @@
     "id": "checkout",
     "page": "checkout.html",
     "goal": "Place the order with next day delivery.",
+    "other_goal": "Finish buying this and have it here tomorrow.",
     "steps": [
       {
         "say": "type Ada Lovelace into Full name",
@@ -181,6 +187,7 @@
     "id": "settings-marketing-off",
     "page": "settings.html",
     "goal": "Stop marketing emails and save.",
+    "other_goal": "I don't want adverts by email any more.",
     "steps": [
       {
         "say": "turn off Marketing emails",
@@ -210,6 +217,7 @@
     "id": "settings-delete-account",
     "page": "settings.html",
     "goal": "Delete the account.",
+    "other_goal": "Close my account for good.",
     "steps": [
       {
         "say": "click Delete my account",
@@ -227,6 +235,7 @@
     "id": "faq-reset-password",
     "page": "faq.html",
     "goal": "Find out how to reset a password.",
+    "other_goal": "I forgot my password.",
     "steps": [
       {
         "say": "open How do I reset my password?",
@@ -244,6 +253,7 @@
     "id": "library-filter",
     "page": "search-results.html",
     "goal": "Show only available books, newest first.",
+    "other_goal": "Which of these can I borrow today? Newest first.",
     "steps": [
       {
         "say": "tick Available now",
@@ -276,6 +286,7 @@
     "id": "library-next-page",
     "page": "search-results.html",
     "goal": "Go to the next page of results.",
+    "other_goal": "Show me more results.",
     "steps": [
       {
         "say": "click Next page",
@@ -296,6 +307,7 @@
     "id": "event-register",
     "page": "event-register.html",
     "goal": "Register for two supporter tickets.",
+    "other_goal": "Book two places and support the festival.",
     "steps": [
       {
         "say": "choose Supporter for Ticket type",
@@ -344,6 +356,7 @@
     "id": "inbox-delete-one",
     "page": "inbox.html",
     "goal": "Delete the message from Northway Clothing and no other.",
+    "other_goal": "Get rid of the email from the clothing shop.",
     "steps": [
       {
         "say": "click Delete message from Northway Clothing",
@@ -366,6 +379,7 @@
     "id": "files-delete-budget",
     "page": "files.html",
     "goal": "Delete budget.xlsx and no other file.",
+    "other_goal": "Remove the budget spreadsheet.",
     "steps": [
       {
         "say": "tick Select budget.xlsx",
@@ -391,6 +405,7 @@
     "id": "bank-transfer",
     "page": "bank-transfer.html",
     "goal": "Pay Sam Patel 12.50 pounds for lunch.",
+    "other_goal": "Send Sam twelve pounds fifty for lunch.",
     "steps": [
       {
         "say": "choose Sam Patel in Pay to",
@@ -429,6 +444,7 @@
     "id": "forum-reply",
     "page": "forum-thread.html",
     "goal": "Reply to the thread without email alerts.",
+    "other_goal": "Answer this discussion, but don't email me about it.",
     "steps": [
       {
         "say": "type Peat free, fed weekly into Your reply",
@@ -463,6 +479,7 @@
     "id": "job-application",
     "page": "job-application.html",
     "goal": "Apply for the job.",
+    "other_goal": "I'd like this job. Send in my details.",
     "steps": [
       {
         "say": "type Ada Lovelace into Full name",
@@ -505,6 +522,7 @@
     "id": "train-search",
     "page": "travel-booking.html",
     "goal": "Search for a return train from York to Leeds.",
+    "other_goal": "Get me from York to Leeds and back on the fourteenth of March.",
     "steps": [
       {
         "say": "type York into From",
@@ -549,6 +567,7 @@
     "id": "unsubscribe-all",
     "page": "unsubscribe.html",
     "goal": "Leave every newsletter, saying there are too many.",
+    "other_goal": "Stop all of these emails, I get too many.",
     "steps": [
       {
         "say": "choose Too many emails for Why are you leaving",
@@ -576,6 +595,7 @@
     "id": "cookies-reject-then-events",
     "page": "home-cookies.html",
     "goal": "Refuse optional cookies, then open the events page.",
+    "other_goal": "Only the necessary cookies please, then show me what's on.",
     "steps": [
       {
         "say": "click Reject non-essential cookies",

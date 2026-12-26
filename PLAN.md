@@ -38,6 +38,18 @@ From the roadmap in `Github_Updates/github-roadmap.md`. Standards in `Github_Upd
 | 3 Hard part | A summariser that adapts the budget to the task (asks what the user wants first, then summarises what matters); recovery when the proposed element is ambiguous (two "Submit" buttons); live pages with dynamic content, re-reading only what changed |
 | 4 Proven | Pages with broken accessibility (unlabelled buttons, div soup, focus traps); timing with a real voice pipeline; a study protocol written for blind participants, and the honest statement that this repo stops before running it |
 
+### Level 3 design
+
+Level 2 showed the agent makes the user hear more words than either read-out. About half were opening summaries and half were the back-and-forth. Each change below is a switch, so its saving can be measured on the same 20 tasks, and none of them may remove a confirmation.
+
+1. **Goal first.** On arrival the agent says the page title, any open dialog or message, and how much is on the page, then asks what the user wants. It answers with the controls that goal needs. If one control of a form is needed, the whole form is described, because leaving out a required field would block the user later. What was not mentioned is always counted. "Read page" still gives the full summary.
+2. **Short turns.** A proposal names the action and asks. The report says "Done" when the page now holds what was asked for, and says more only when it does not.
+3. **Several fields at once.** One sentence may fill several fields. The agent reads every value back and asks once. Clicks are never part of it, so nothing is submitted this way. It stops at the first field that fails or changes the page, and says which were filled.
+4. **Changes only.** After an action, and when a live page moves on by itself, the agent says what appeared, went or changed. Regions the page marks as live are read out. Other changes are only counted, so a ticking clock does not talk over the user.
+5. **Ambiguous controls.** Controls with the same name are told apart by their table row, form, group or heading, and can be named that way: "click Edit for Work address".
+
+**Guard against tuning.** The goal matcher could be fitted to the 20 goals it is measured on. Every task therefore has a second wording, committed before the matcher was written. Both are reported. The matcher is not changed to improve the second set.
+
 - **Hard problem:** stated above. Coverage versus length, and confirmation that is strict without becoming tiresome.
 - **Baseline:** two read-outs of the same tree. Document order stands in for listening from the top. Quick keys, jumping between items of one kind, stand in for a practised screen reader user who makes no mistakes, and are the harder one to beat.
 - **Done when (level 1):** one command runs a task on a local fixture page end to end in text mode; every one of the 20 tasks has a success check and the agent passes it when driven by the instructions in `fixtures/tasks.json`; the coverage test reports which needed controls the first summary names; the confirmation test proves no action runs before a yes; CI is green; README has one real run's output.

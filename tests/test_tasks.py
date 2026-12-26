@@ -22,7 +22,7 @@ def test_there_are_twenty_tasks_on_existing_pages() -> None:
 
 
 def test_success_check_reports_each_problem() -> None:
-    task = Task("t", "p", "g", (), {"url": ["a=1"], "url_not": ["b="], "text": ["Thank you"]})
+    task = Task("t", "p", "g", "h", (), {"url": ["a=1"], "url_not": ["b="], "text": ["Thank you"]})
     assert task.failures("done?a=1", "Thank you") == []
     assert len(task.failures("done?b=2", "Oops")) == 3
 

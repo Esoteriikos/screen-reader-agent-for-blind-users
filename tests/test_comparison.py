@@ -23,7 +23,7 @@ DONE = Tree("b.html", "Done", [Node("e1", "heading", "Thank you", level=1)])  # 
 
 def result(*refs: str) -> TaskResult:
     acts = [Act(PAGE, ref, in_summary=True, new_page=i == 0) for i, ref in enumerate(refs)]
-    return TaskResult(Task("t", "a.html", "", (), {}), acts=acts, final=DONE)
+    return TaskResult(Task("t", "a.html", "", "", (), {}), acts=acts, final=DONE)
 
 
 def test_document_order_hears_everything_up_to_each_control() -> None:
