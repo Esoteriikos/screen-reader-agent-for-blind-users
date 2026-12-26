@@ -46,6 +46,8 @@ def field_phrase(n: Node) -> str:
         "checkbox": "checkbox",
         "radio": "radio button",
     }.get(n.role, "")
+    if n.role == "combobox" and n.tag == "input":
+        role = "with suggestions"
     s = n.name or "unlabelled field"
     if role:
         s += f" {role}"
@@ -229,7 +231,8 @@ def tree_as_text(tree: Tree, private: bool = False) -> str:
     """The tree as one line per node. ``private`` hides what the user typed into text fields."""
     lines = []
     for n in tree.nodes:
-        if private and n.value and n.role in {"textbox", "searchbox", "spinbutton"}:
+        typed = n.role in {"textbox", "searchbox", "spinbutton"} or n.tag == "input"
+        if private and n.value and typed:
             n = replace(n, value="filled in")
         lines.append(f"[{n.ref}] {n.spoken()}")
     return "\n".join(lines)

@@ -54,6 +54,7 @@
     if (explicit) return explicit.trim().split(/\s+/)[0];
     const tag = el.tagName.toLowerCase();
     if (tag === "a") return el.hasAttribute("href") ? "link" : null;
+    if (tag === "input" && el.list) return "combobox"; // a text field with suggestions
     if (tag === "input") return INPUT_ROLES[(el.getAttribute("type") || "text").toLowerCase()] || "textbox";
     if (tag === "select") return (el.multiple || el.size > 1) ? "listbox" : "combobox";
     if (tag === "header") return el.closest("article, section, main, nav, aside") ? null : "banner";

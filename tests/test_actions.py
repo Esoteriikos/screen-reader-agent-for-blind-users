@@ -137,3 +137,13 @@ def test_radio_is_found_by_its_group() -> None:
     p = propose(Tree("u", "t", nodes), "choose Yes for Driving licence")
     assert p.action is not None and (p.action.kind, p.action.ref) == ("check", "b")
     assert "Driving licence" in p.message
+
+
+def test_typing_and_choosing_follow_the_kind_of_field(tree) -> None:
+    on_drop_down = propose(tree, "type parking fine into Topic").action
+    assert on_drop_down is not None
+    assert (on_drop_down.kind, on_drop_down.text) == ("select", "Parking fine")
+    station = Node("s", "combobox", "From", "input", input_type="text")
+    with_suggestions = propose(Tree("u", "t", [station]), "choose York in From").action
+    assert with_suggestions is not None
+    assert (with_suggestions.kind, with_suggestions.text) == ("fill", "York")
