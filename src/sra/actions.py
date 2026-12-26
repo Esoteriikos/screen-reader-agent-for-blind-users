@@ -21,6 +21,7 @@ class Action:
     ref: str
     node: Node
     text: str = ""
+    place: str = ""  # said when other controls have the same name
 
     @property
     def irreversible(self) -> bool:
@@ -42,6 +43,8 @@ class Action:
         label = f"the {_role_word(n)} '{n.name or 'unlabelled'}'"
         if n.group:
             label += f" under '{n.group}'"
+        if self.place:
+            label += f" in '{self.place}'"
         if self.kind == "click":
             return f"Click {label}"
         if self.kind == "fill":
@@ -76,6 +79,8 @@ class Action:
             said = f"{'Check' if self.kind == 'check' else 'Uncheck'} {name}"
         if n.group:
             said += f" under {n.group}"
+        if self.place:
+            said += f", in {self.place}"
         return said.rstrip("?") + "?"
 
     def worked(self, after: Tree) -> bool:
@@ -312,15 +317,35 @@ def propose(tree: Tree, instruction: str) -> Proposal:
     # Links with one name and one destination are the same choice.
     distinct = list({(n.name, n.href or n.ref): n for n in reversed(found)}.values())[::-1]
     if len(distinct) > 1:
+        distinct = _by_place(distinct, target)
+    if len(distinct) > 1:
         return _ask_which(target, kind, distinct[:4], text)
     return resolve(kind, distinct[0], text)
+
+
+def _by_place(nodes: list[Node], target: str) -> list[Node]:
+    """ "Edit for Work address": use the words that are not in the name to find where it is.
+
+    Every such word must fit. "The holiday home" is not "Home address", and
+    asking costs less than removing the wrong one.
+    """
+
+    def fits(n: Node) -> bool:
+        rest = set(_tokens(target)) - set(_tokens(n.name))
+        return bool(rest) and rest <= set(_tokens(n.place or ""))
+
+    return [n for n in nodes if fits(n)] or nodes
+
+
+def _where(n: Node) -> str:
+    return n.place or n.landmark or ""
 
 
 def _ask_which(target: str, kind: str, nodes: list[Node], text: str) -> Proposal:
     resolved = [(n, resolve(kind, n, text).action) for n in nodes]
     options = [(n, a) for n, a in resolved if a is not None]
     spoken = "; ".join(
-        f"{i}, {_role_word(n)} '{n.name}'" + (f" in {n.landmark}" if n.landmark else "")
+        f"{i}, {_role_word(n)} '{n.name}'" + (f" in {_where(n)}" if _where(n) else "")
         for i, (n, _) in enumerate(options, 1)
     )
     message = f"Several controls match '{target}': {spoken}. Say the number."
@@ -350,7 +375,7 @@ def resolve(kind: str, node: Node, text: str) -> Proposal:
         text = chosen[0]
     if kind == "press":
         text = "Enter" if text.lower() == "return" else text.capitalize()
-    action = Action(kind, node.ref, node, text)
+    action = Action(kind, node.ref, node, text, node.place or "")
     return propose_action(action)
 
 

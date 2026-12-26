@@ -9,7 +9,7 @@ confirmed ``pending`` action.
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from sra.actions import Action, propose
 from sra.browser import Browser, BrowserError
@@ -45,6 +45,7 @@ class Options:
     short_turns: bool = True  # name the action and ask; report only what is not as asked
     several_fields: bool = True  # fill several fields from one sentence, with one yes
     changes_only: bool = True  # say what is new, gone or different, not what was there before
+    by_place: bool = True  # tell controls with one name apart by where they are
 
 
 @dataclass
@@ -74,6 +75,7 @@ class Agent:
     also: list[Action] = field(default_factory=list)  # more fields under the same yes
     model_failures: int = 0
     choices: list[Action] = field(default_factory=list)
+    places: dict[str, str] = field(default_factory=dict)  # where controls with one name are
     changes: Changes = field(default_factory=Changes)  # the last ones, for "what changed"
     counted: set[str] = field(default_factory=set)  # quiet items already counted once
     warned: str | None = None  # the consequence already spoken for the pending action
@@ -98,6 +100,9 @@ class Agent:
 
     def refresh(self) -> Tree:
         self.tree = self.browser.read()
+        self.places = {n.ref: n.place for n in self.tree.nodes if n.place}
+        if not self.options.by_place:
+            self.tree.nodes = [replace(n, place=None) for n in self.tree.nodes]
         return self.tree
 
     def describe(self) -> str:
@@ -244,7 +249,7 @@ class Agent:
         nodes = tree.by_role(*roles)
         if not nodes:
             return f"There are no {word}s on this page."
-        names = [n.name or "unnamed" for n in nodes]
+        names = [(n.name or "unnamed") + (f", in {n.place}" if n.place else "") for n in nodes]
         return f"{len(nodes)} {word}s: " + "; ".join(names) + "."
 
     # ----- the confirmation gate -----

@@ -262,7 +262,35 @@
     for (const child of el.children) walk(child);
   }
 
+  // Where a control is, in the page's own words: its table row, list item or heading.
+  function placeOf(el, own) {
+    for (let p = el.parentElement; p && p !== root; p = p.parentElement) {
+      if (p.tagName === "TR" || p.getAttribute("role") === "row") {
+        const cells = Array.from(p.children).filter(c => !c.contains(el) && clean(text(c)));
+        const head = cells.find(c => c.tagName === "TH" || c.getAttribute("role") === "rowheader");
+        const cell = head || cells[0];
+        if (cell) return clean(text(cell));
+      }
+      const before = Array.from(p.querySelectorAll("h1, h2, h3, h4, h5, h6, [role=heading]"))
+        .filter(h => !h.contains(el) && !isHidden(h) && (h.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING));
+      if (before.length) return clean(text(before[before.length - 1]));
+      if (p.tagName === "LI" || p.getAttribute("role") === "listitem") {
+        const others = clean(text(p)).replace(own, "").trim().split(" ").slice(0, 8).join(" ");
+        if (others) return others;
+      }
+    }
+    return "";
+  }
+
   walk(document.body || root);
+  const times = {};
+  const isControl = n => ["link", "button", "upload", "tab", "menuitem", "switch", "checkbox", "textbox",
+    "searchbox", "combobox", "listbox", "spinbutton", "slider"].includes(n.role);
+  for (const n of nodes) if (isControl(n)) times[n.role + n.name] = (times[n.role + n.name] || 0) + 1;
+  for (const n of nodes) {
+    const repeated = isControl(n) && (!n.name || times[n.role + n.name] > 1);
+    n.place = repeated ? placeOf(document.querySelector(`[data-sra-ref="${n.ref}"]`), n.name) : null;
+  }
   root.dataset.sraNext = String(next);
   return { url: location.href, title: document.title, nodes: nodes };
 }
