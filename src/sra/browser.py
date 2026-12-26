@@ -23,7 +23,22 @@ def _acting() -> Iterator[None]:
     try:
         yield
     except Error as exc:
-        raise BrowserError(str(exc).splitlines()[0]) from exc
+        raise BrowserError(_reason(str(exc))) from exc
+
+
+def _reason(error: str) -> str:
+    """Playwright's error in words that help someone who cannot see the page."""
+    if "intercepts pointer events" in error:
+        return "something else on the page covers it"
+    if "net::ERR_" in error:
+        return "the page could not be loaded"
+    if "element is not visible" in error:
+        return "it is not shown on the page"
+    if "has been closed" in error or "crashed" in error.lower():
+        return "the browser is no longer running"
+    if "Timeout" in error:
+        return "the page did not respond in time"
+    return error.splitlines()[0]
 
 
 def to_url(target: str) -> str:
@@ -47,10 +62,15 @@ class Browser(Protocol):
 
 
 class PlaywrightBrowser:
-    """Headless Chromium through Playwright's sync API."""
+    """Headless Chromium through Playwright's sync API.
 
-    def __init__(self, headless: bool = True) -> None:
+    ``repair`` turns unmarked clickable elements into buttons and guesses missing names.
+    """
+
+    def __init__(self, headless: bool = True, repair: bool = True) -> None:
         from playwright.sync_api import sync_playwright
+
+        self.repair = repair
 
         self._pw = sync_playwright().start()
         self._browser = self._pw.chromium.launch(headless=headless)
@@ -70,7 +90,7 @@ class PlaywrightBrowser:
 
     def read(self) -> Tree:
         self._page.wait_for_load_state()
-        data = self._page.evaluate(_EXTRACT_JS)
+        data = self._page.evaluate(_EXTRACT_JS, self.repair)
         return Tree.from_dict(data)
 
     def click(self, ref: str) -> None:

@@ -76,7 +76,15 @@ class Node:
     options: tuple[str, ...] = ()
     group: str | None = None
     place: str | None = None  # where a control with a repeated or missing name is
+    guessed: bool = False  # the page gives no name; this one comes from the words nearby
     live: str | None = None  # polite, assertive or off, when the page marks this part as live
+
+    @property
+    def said(self) -> str:
+        """The name as it is spoken. A guess is never passed off as the page's own word."""
+        if not self.name:
+            return "unlabelled"
+        return f"possibly {self.name}" if self.guessed else self.name
 
     @property
     def interactive(self) -> bool:
@@ -104,12 +112,14 @@ class Node:
 
         A site search is a submit button too, but it only navigates. A link
         counts only when its name starts with such a word ("Delete account"),
-        so that a headline mentioning a pay deal does not.
+        so that a headline mentioning a pay deal does not. A button that the
+        page does not name could do anything, so it is treated as one.
         """
         if (self.landmark or "").startswith("search"):
             return False
         if self.role == "button":
-            return self.input_type == "submit" or bool(_IRREVERSIBLE.search(self.name))
+            unknown = self.guessed or not self.name
+            return unknown or self.input_type == "submit" or bool(_IRREVERSIBLE.search(self.name))
         if self.role == "link":
             return bool(_IRREVERSIBLE.match(self.name))
         return False
@@ -124,7 +134,7 @@ class Node:
         else:
             parts.append(self.role.replace("_", " "))
         if self.name:
-            parts.append(self.name)
+            parts.append(self.said)
         if self.value:
             parts.append(self.value)
         for s in self.states:

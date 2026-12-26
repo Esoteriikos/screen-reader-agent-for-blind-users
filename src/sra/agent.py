@@ -225,10 +225,7 @@ class Agent:
             fields = tree.fields()
             if not fields:
                 return "There are no form fields on this page."
-            parts = [
-                f"{n.name or 'unlabelled'} ({n.role}{', required' if n.required else ''})"
-                for n in fields
-            ]
+            parts = [f"{n.said} ({n.role}{', required' if n.required else ''})" for n in fields]
             return f"{len(fields)} fields: " + "; ".join(parts) + "."
         if low in {"read text", "read the text"}:
             text = [n.name for n in tree.by_role(*TEXT_ROLES) if n.name]
@@ -249,7 +246,7 @@ class Agent:
         nodes = tree.by_role(*roles)
         if not nodes:
             return f"There are no {word}s on this page."
-        names = [(n.name or "unnamed") + (f", in {n.place}" if n.place else "") for n in nodes]
+        names = [n.said + (f", in {n.place}" if n.place else "") for n in nodes]
         return f"{len(nodes)} {word}s: " + "; ".join(names) + "."
 
     # ----- the confirmation gate -----

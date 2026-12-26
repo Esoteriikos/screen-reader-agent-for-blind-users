@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<!-- Buttons that hold only an icon and have no name. -->
+<html><head><meta charset="utf-8"><title>Basket - Northway Clothing</title><style>button { width: 24px; height: 24px; }</style></head>
+<body>
+<h1>Basket</h1>
+<table>
+  <tr><td>Wool jumper</td><td>49.00</td><td><button type="button"><i class="icon icon-plus"></i></button><button type="button"><i class="icon icon-trash"></i></button></td></tr>
+  <tr><td>Rain jacket</td><td>85.00</td><td><button type="button"><i class="icon icon-plus"></i></button><button type="button"><i class="icon icon-trash"></i></button></td></tr>
+</table>
+<p id="note"></p>
+<script>
+for (const i of document.querySelectorAll('i')) i.parentElement.addEventListener('click', () => {
+  const row = i.closest('tr'); const what = row.cells[0].textContent;
+  if (i.className.includes('trash')) row.remove();
+  document.getElementById('note').textContent = (i.className.includes('trash') ? 'Removed ' : 'One more ') + what;
+});
+</script>
+</body></html>

@@ -96,7 +96,7 @@ def short_field(n: Node, mark_required: bool = True) -> str:
     }.get(n.role, "")
     if n.role == "combobox" and n.tag == "input":
         kind = ""
-    said = [f"{n.name or 'unlabelled field'} {kind}".strip()]
+    said = [f"{n.said if n.name else 'unlabelled field'} {kind}".strip()]
     if n.required and mark_required:
         said.append("required")
     if n.role in {"checkbox", "radio", "switch"}:
@@ -133,9 +133,9 @@ def describe(part: Part) -> str:
         state = next((f", {s}" for s in n.states if s in {"expanded", "collapsed"}), "")
         off = ", disabled" if n.disabled else ""
         where = f", in {n.place}" if n.place else ""
-        return f"{n.role.capitalize()} {n.name or 'unlabelled'}{where}{state}{off}."
+        return f"{n.role.capitalize()} {n.said}{where}{state}{off}."
     fields = [n for n in part.nodes if n.is_field]
-    buttons = [n.name or "unlabelled" for n in part.nodes if n.role == "button"]
+    buttons = [n.said for n in part.nodes if n.role == "button"]
     said = [short_fields(fields)] if fields else []
     if buttons:
         said.append(f"button{'s' if len(buttons) > 1 else ''} {', '.join(buttons)}")
@@ -211,6 +211,8 @@ def arrival(tree: Tree) -> str:
         counts.append("a search box")
     if counts:
         said.append(f"{_listed(counts)}.")
+    if unread := len(tree.by_role("unreadable")):
+        said.append(f"{_count(unread, 'embedded part')} that I cannot read.")
     return tidy(" ".join(said))
 
 

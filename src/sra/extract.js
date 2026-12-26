@@ -3,7 +3,9 @@
 // Names follow a reduced accname algorithm: aria-labelledby, aria-label, native
 // label, text content, title, placeholder. Each emitted element is stamped with
 // data-sra-ref so a later action can target exactly the element named here.
-() => {
+// With "repair", clickable elements without a role become buttons and missing names are guessed
+// from the words nearby. A guess is marked as one.
+(repair) => {
   const INPUT_ROLES = {
     button: "button", submit: "button", reset: "button", image: "button",
     checkbox: "checkbox", radio: "radio", range: "slider", number: "spinbutton",
@@ -25,6 +27,26 @@
   const TEXT_ROLES = new Set(["paragraph", "listitem", "cell", "columnheader", "rowheader"]);
 
   const root = document.documentElement;
+  const CONTROLS = "a[href], button, input:not([type=hidden]), select, textarea, summary, [role]";
+
+  // Elements that react to a click but are not marked as controls, innermost ones only.
+  const clickable = new Set();
+  function reacts(el) {
+    if (el.hasAttribute("onclick") || (el.hasAttribute("tabindex") && el.tabIndex >= 0)) return true;
+    return getComputedStyle(el).cursor === "pointer" && getComputedStyle(el.parentElement).cursor !== "pointer";
+  }
+  if (repair && document.body) {
+    for (const el of document.body.querySelectorAll("div, span, li, td, p, img, i, b, a:not([href])")) {
+      if (el.closest("a[href], button, label, select, [role]") || el.querySelector(CONTROLS)) continue;
+      if (reacts(el) && !isHidden(el)) clickable.add(el);
+    }
+    for (const el of Array.from(clickable)) {
+      for (let p = el.parentElement; p; p = p.parentElement) clickable.delete(p);
+    }
+  }
+  function hasControls(el) {
+    return !!el.querySelector(CONTROLS) || Array.from(clickable).some(c => c !== el && el.contains(c));
+  }
   let next = parseInt(root.dataset.sraNext || "1", 10);
   const nodes = [];
 
@@ -61,6 +83,7 @@
     if (tag === "footer") return el.closest("article, section, main, nav, aside") ? null : "contentinfo";
     if (tag === "form") return hasName(el) ? "form" : "form_unnamed";
     if (tag === "section") return hasName(el) ? "region" : null;
+    if (clickable.has(el)) return "button";
     if (tag === "img") return el.getAttribute("alt") === "" ? null : "img";
     return TAG_ROLES[tag] || null;
   }
@@ -174,7 +197,6 @@
     }
     return null;
   }
-  const CONTROLS = "a[href], button, input:not([type=hidden]), select, textarea, summary, [role]";
   const describing = new Set(Array.from(document.querySelectorAll("[aria-describedby]"))
     .flatMap(e => e.getAttribute("aria-describedby").split(/\s+/)));
   const NAMING_TAGS = new Set(["label", "legend", "caption", "figcaption", "option", "datalist"]);
@@ -202,6 +224,12 @@
   function walk(el) {
     const tag = el.tagName.toLowerCase();
     if (SKIP_TAGS.has(tag) || isHidden(el)) return;
+    if (["iframe", "canvas", "object", "embed"].includes(tag)) {
+      nodes.push({ ref: ref(el), role: "unreadable", name: name(el, "unreadable"), tag: tag, states: [], level: null,
+        landmark: landmarkOf(el), form: "", value: "", href: "", description: "",
+        input_type: null, options: [], group: "", live: null });
+      return;
+    }
     const r = role(el);
     if (r && r !== "presentation" && r !== "none") {
       // A block that only wraps a single interactive child is announced via the child.
@@ -230,7 +258,7 @@
           // Text blocks: emit the text but do not descend, unless they hold controls.
           node.form = "";
           nodes.push(node);
-          if (!el.querySelector(CONTROLS)) return;
+          if (!hasControls(el)) return;
           node.name = ownText(el);
           if (!node.name) nodes.pop();
         } else if (tag === "li") {
@@ -241,16 +269,16 @@
         }
       }
       if (["button", "a", "select", "textarea", "input", "img", "summary"].includes(tag) && !(tag === "a" && el.querySelector("input, button, select"))) return;
-      if (["link", "button", "img"].includes(r) && tag !== "summary") return;
+      if (["link", "button", "img"].includes(r)) return;
       // A heading may wrap the link or accordion button the user needs.
-      if (["heading", "status", "alert"].includes(r) && !el.querySelector(CONTROLS)) return;
+      if (["heading", "status", "alert"].includes(r) && !hasControls(el)) return;
       if (r === "heading") {
         for (const c of el.querySelectorAll("a[href], button")) walk(c);
         return;
       }
     } else if (!r && !NAMING_TAGS.has(tag) && !describing.has(el.id)) {
       // Loose text in a div, span, dt or dd is read out too.
-      const whole = !el.querySelector(CONTROLS + ", h1, h2, h3, h4, h5, h6, p, li, div, td, dt, dd, label");
+      const whole = !hasControls(el) && !el.querySelector("h1, h2, h3, h4, h5, h6, p, li, div, td, dt, dd, label");
       const t = whole ? clean(text(el)) : ownText(el);
       if (t) {
         nodes.push({ ref: ref(el), role: "text", name: t, tag: tag, states: [], level: null,
@@ -262,8 +290,16 @@
     for (const child of el.children) walk(child);
   }
 
-  // Where a control is, in the page's own words: its table row, list item or heading.
-  function placeOf(el, own) {
+  // The words in an element that are not part of a control.
+  function prose(el) {
+    return Array.from(el.childNodes).map(c => {
+      if (c.nodeType === Node.TEXT_NODE) return c.nodeValue;
+      if (c.nodeType !== Node.ELEMENT_NODE || c.matches(CONTROLS) || clickable.has(c)) return "";
+      return SKIP_TAGS.has(c.tagName.toLowerCase()) || isHidden(c) ? "" : prose(c) + " ";
+    }).join("");
+  }
+  // Where a control is, in the page's own words: its table row, a heading or the text beside it.
+  function placeOf(el) {
     for (let p = el.parentElement; p && p !== root; p = p.parentElement) {
       if (p.tagName === "TR" || p.getAttribute("role") === "row") {
         const cells = Array.from(p.children).filter(c => !c.contains(el) && clean(text(c)));
@@ -274,22 +310,65 @@
       const before = Array.from(p.querySelectorAll("h1, h2, h3, h4, h5, h6, [role=heading]"))
         .filter(h => !h.contains(el) && !isHidden(h) && (h.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING));
       if (before.length) return clean(text(before[before.length - 1]));
-      if (p.tagName === "LI" || p.getAttribute("role") === "listitem") {
-        const others = clean(text(p)).replace(own, "").trim().split(" ").slice(0, 8).join(" ");
-        if (others) return others;
-      }
+      const beside = clean(prose(p)).split(" ").slice(0, 8).join(" ");
+      if (beside && p !== document.body) return beside;
     }
     return "";
   }
 
+  function isControl(n) { return ["link", "button", "upload", "tab", "menuitem", "switch", "checkbox", "textbox",
+    "searchbox", "combobox", "listbox", "spinbutton", "slider"].includes(n.role); }
+
+  // Words that probably say what a control without a name is for.
+  function words(s) { return clean((s || "").replace(/([a-z])([A-Z])/g, "$1 $2").replace(/[-_+]|%20/g, " ")); }
+  function lastPart(path) {
+    return words((path.split(/[?#]/)[0].split("/").filter(Boolean).pop() || "").replace(/\.\w+$/, ""));
+  }
+  function wordsBeside(el, first, second) {
+    for (let p = el, up = 0; p && p !== document.body && up < 3; p = p.parentElement, up += 1) {
+      for (const step of [first, second]) {
+        for (let near = p[step]; near; near = near[step]) {
+          const isElement = near.nodeType === Node.ELEMENT_NODE;
+          if (isElement && (near.matches(CONTROLS) || hasControls(near))) break; // another control's words
+          if (isElement && (SKIP_TAGS.has(near.tagName.toLowerCase()) || isHidden(near))) continue;
+          const t = clean(isElement ? text(near) : near.nodeType === Node.TEXT_NODE ? near.nodeValue : "");
+          if (t) return t.replace(/[\s:*]+$/, "").slice(0, 60);
+        }
+      }
+    }
+    return "";
+  }
+  function guess(el, r) {
+    if (["checkbox", "radio", "switch"].includes(r)) return wordsBeside(el, "nextSibling", "previousSibling");
+    if (!["link", "button", "tab", "menuitem"].includes(r)) {
+      return wordsBeside(el, "previousSibling", "nextSibling") || words(el.getAttribute("name"));
+    }
+    const drawn = el.querySelector("svg title");
+    if (drawn && clean(drawn.textContent)) return clean(drawn.textContent);
+    for (const e of [el, ...el.querySelectorAll("*")]) {
+      for (const c of Array.from(e.classList || [])) {
+        const m = c.match(/^(?:icon|ico|fa|glyphicon|bi|mdi)-(.+)$/);
+        if (m) return words(m[1]);
+      }
+      const src = e.getAttribute("src");
+      if (src && !src.startsWith("data:")) return lastPart(src);
+    }
+    return lastPart(el.getAttribute("href") || "");
+  }
+
   walk(document.body || root);
+  if (repair) {
+    for (const n of nodes) {
+      if (n.name || !(isControl(n) || n.role === "radio")) continue;
+      n.name = guess(document.querySelector(`[data-sra-ref="${n.ref}"]`), n.role);
+      n.guessed = !!n.name;
+    }
+  }
   const times = {};
-  const isControl = n => ["link", "button", "upload", "tab", "menuitem", "switch", "checkbox", "textbox",
-    "searchbox", "combobox", "listbox", "spinbutton", "slider"].includes(n.role);
   for (const n of nodes) if (isControl(n)) times[n.role + n.name] = (times[n.role + n.name] || 0) + 1;
   for (const n of nodes) {
     const repeated = isControl(n) && (!n.name || times[n.role + n.name] > 1);
-    n.place = repeated ? placeOf(document.querySelector(`[data-sra-ref="${n.ref}"]`), n.name) : null;
+    n.place = repeated ? placeOf(document.querySelector(`[data-sra-ref="${n.ref}"]`)) : null;
   }
   root.dataset.sraNext = String(next);
   return { url: location.href, title: document.title, nodes: nodes };
