@@ -23,7 +23,7 @@ Two ways of reading the same accessibility tree serve as the comparison:
 
 They are counted, not spoken. No real screen reader was driven. For them an input is a key press. For the agent it is a whole sentence, which takes longer to give, so fewer inputs does not mean less time.
 
-The matching rules could be fitted to the goals they are measured on. So each goal has a second wording, committed before the rules were written, and the rules were not changed to improve it. The first wording was visible while the rules were written, so the second is the better guide to what a new user would get.
+The matching rules could be fitted to the goals they are measured on. So each goal has a second wording, committed before the rules were written. The matcher was edited twice after its score on the second wording had been seen: once to fix word endings, after a unit test failed, and once to use the place of repeated controls. Neither edit changed how many controls the first answers named in the second wording, 39 of 55, against 54 of 55 in the first. The first wording was visible while the rules were written, so the second is the better guide to what a new user would get.
 
 | Method | Words heard | Inputs | Tasks completed |
 |---|---|---|---|
