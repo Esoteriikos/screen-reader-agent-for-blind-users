@@ -9,6 +9,9 @@ the words a listener hears and the inputs they give, for:
   comparison: it assumes the user knows the kind of control in advance and
   makes no mistakes.
 - ``agent``: the conversation, including its questions and the confirmations.
+- ``agent_other_words``: the same with the second wording of each goal, which was
+  written before the goal matcher.
+- ``agent_full_summary``: the agent before any of the changes that make it say less.
 
 Both read-outs hear the page title on arrival, keep their place between steps,
 and finish by hearing the result. Typing itself is one input for every method.
@@ -22,19 +25,23 @@ from __future__ import annotations
 import argparse
 import json
 import pathlib
-import platform
-import subprocess
 import sys
-from dataclasses import dataclass
-from importlib.metadata import version
+from dataclasses import dataclass, fields
 
+from report import ROOT, about, write
+from sra.agent import Options
 from sra.browser import PlaywrightBrowser
 from sra.model import ModelSummariser
 from sra.summarise import RuleSummariser
 from sra.tasks import TaskResult, load_tasks, run_task
 from sra.tree import Node, Tree
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
+AGENTS = {
+    "agent_full_summary": (Options(**{f.name: False for f in fields(Options)}), False),
+    "agent": (Options(), False),
+    "agent_other_words": (Options(), True),
+}
+METHODS = ("readout", "quick_keys", *AGENTS)
 KINDS = [
     {"link"},
     {"button"},
@@ -98,10 +105,6 @@ def readout(result: TaskResult, by_kind: bool) -> Cost:
     return cost
 
 
-def _git(*args: str) -> str:
-    return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True).stdout.strip()
-
-
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--offline", action="store_true", help="rule-based summaries")
@@ -109,66 +112,71 @@ def main() -> int:
     args = parser.parse_args()
     summariser = RuleSummariser() if args.offline else ModelSummariser()
     label = "rules" if args.offline else "model"
-    rows, failed = [], []
+    rows = []
     with PlaywrightBrowser() as browser:
-        chromium = browser.version()
         for task in load_tasks(ROOT / "fixtures" / "tasks.json"):
-            r = run_task(task, ROOT / "fixtures" / "pages", browser, summariser)
-            row = {"task": task.id, "completed": r.ok, "failures": r.failures}
-            if r.ok:
-                order, keys = readout(r, by_kind=False), readout(r, by_kind=True)
-                row |= {
-                    "words": {"readout": order.words, "quick_keys": keys.words, "agent": r.words},
-                    "inputs": {
-                        "readout": order.inputs,
-                        "quick_keys": keys.inputs,
-                        "agent": r.inputs,
-                    },
-                    "agent_first_summary_words": r.summary_words,
-                    "controls_needed": len(r.acts),
-                    "controls_not_offered": r.not_offered,
-                    "model_failures": r.model_failures,
+            runs = {
+                name: run_task(
+                    task,
+                    ROOT / "fixtures" / "pages",
+                    browser,
+                    summariser,
+                    options=options,
+                    other_words=other_words,
+                )
+                for name, (options, other_words) in AGENTS.items()
+            }
+            row = {
+                "task": task.id,
+                "completed": all(r.ok for r in runs.values()),
+                "failures": {name: r.failures for name, r in runs.items() if r.failures},
+            }
+            if row["completed"]:
+                # One control at a time, so each read-out starts from the last control used.
+                acts = runs["agent_full_summary"]
+                costs = {
+                    "readout": readout(acts, by_kind=False),
+                    "quick_keys": readout(acts, by_kind=True),
+                    **{name: Cost(r.words, r.inputs) for name, r in runs.items()},
                 }
-            else:
-                failed.append(task.id)
+                row |= {
+                    "words": {name: c.words for name, c in costs.items()},
+                    "inputs": {name: c.inputs for name, c in costs.items()},
+                    "controls_needed": len(acts.acts),
+                    "controls_not_offered": {name: r.not_offered for name, r in runs.items()},
+                    "model_failures": sum(r.model_failures for r in runs.values()),
+                }
             rows.append(row)
     done = [r for r in rows if r["completed"]]
-    methods = ("readout", "quick_keys", "agent")
     totals = {
         "tasks": len(rows),
         "completed": len(done),
         "controls_needed": sum(r["controls_needed"] for r in done),
-        "controls_not_offered": sum(len(r["controls_not_offered"]) for r in done),
-        "words": {m: sum(r["words"][m] for r in done) for m in methods},
-        "agent_first_summary_words": sum(r["agent_first_summary_words"] for r in done),
-        "inputs": {m: sum(r["inputs"][m] for r in done) for m in methods},
-        "tasks_where_agent_says_fewer_words_than": {
-            m: sum(r["words"]["agent"] < r["words"][m] for r in done) for m in methods[:2]
+        "controls_not_offered": {
+            name: sum(len(r["controls_not_offered"][name]) for r in done) for name in AGENTS
+        },
+        "words": {m: sum(r["words"][m] for r in done) for m in METHODS},
+        "inputs": {m: sum(r["inputs"][m] for r in done) for m in METHODS},
+        "tasks_where_agent_is_lower_than": {
+            f"{m}, {unit}": sum(r[unit]["agent"] < r[unit][m] for r in done)
+            for m in METHODS[:2]
+            for unit in ("words", "inputs")
+        },
+        "tasks_where_agent_is_higher_than": {
+            f"{m}, {unit}": sum(r[unit]["agent"] > r[unit][m] for r in done)
+            for m in METHODS[:2]
+            for unit in ("words", "inputs")
         },
     }
-    report = {
-        "command": "uv run python scripts/compare_with_readout.py"
-        + (" --offline" if args.offline else ""),
-        "commit": _git("rev-parse", "HEAD") + ("-dirty" if _git("status", "--porcelain") else ""),
+    report = about("scripts/compare_with_readout.py" + (" --offline" if args.offline else "")) | {
         "summaries": label,
         "model": None if args.offline else summariser.model,
-        "source": "fixtures/tasks.json: tasks, pages and instructions written by the author",
-        "software": {
-            "os": platform.platform(),
-            "python": platform.python_version(),
-            "playwright": version("playwright"),
-            "chromium": chromium,
-        },
         "totals": totals,
         "tasks": rows,
     }
-    out = args.out or ROOT / "results" / f"tasks-{label}.json"
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(
-        json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n"
-    )
+    write(args.out or ROOT / "results" / f"tasks-{label}.json", report)
     print(json.dumps(totals, indent=2))
-    print(f"written to {out}")
+    failed = [r["task"] for r in rows if not r["completed"]]
     if failed:
         print(f"not completed: {', '.join(failed)}", file=sys.stderr)
     return 1 if failed else 0
