@@ -5,6 +5,7 @@ from __future__ import annotations
 import contextlib
 import pathlib
 from collections.abc import Iterator
+from dataclasses import dataclass
 from typing import Protocol
 
 from sra.tree import Tree
@@ -22,6 +23,28 @@ _SET_VALUE = """(el, text) => {
   for (const kind of ["input", "change"]) el.dispatchEvent(new Event(kind, { bubbles: true }));
   return true;
 }"""
+
+
+# Where controls are on a picture of the whole page. What is not shown has no box.
+_BOXES = """refs => refs.map(ref => {
+  const el = document.querySelector(`[data-sra-ref="${CSS.escape(ref)}"]`);
+  const r = el && el.getBoundingClientRect();
+  return r && r.width && r.height ? [r.x + scrollX, r.y + scrollY, r.width, r.height] : null;
+})"""
+_SIZE = """() => [
+  Math.max(document.documentElement.scrollWidth, innerWidth),
+  Math.max(document.documentElement.scrollHeight, innerHeight)]"""
+MAX_PICTURE_HEIGHT = 6000
+
+
+@dataclass(frozen=True)
+class Picture:
+    """The page as it looks, and where some of its controls are on it, in pixels."""
+
+    png: bytes
+    width: int
+    height: int
+    boxes: dict[str, tuple[float, float, float, float]]
 
 
 class BrowserError(RuntimeError):
@@ -79,14 +102,14 @@ class PlaywrightBrowser:
     ``repair`` turns unmarked clickable elements into buttons and guesses missing names.
     """
 
-    def __init__(self, headless: bool = True, repair: bool = True) -> None:
+    def __init__(self, headless: bool = True, repair: bool = True, width: int = 1280) -> None:
         from playwright.sync_api import sync_playwright
 
         self.repair = repair
 
         self._pw = sync_playwright().start()
         self._browser = self._pw.chromium.launch(headless=headless)
-        self._page = self._browser.new_page()
+        self._page = self._browser.new_page(viewport={"width": width, "height": 720})
         self._page.set_default_timeout(5000)
 
     def _locator(self, ref: str):
@@ -146,6 +169,17 @@ class PlaywrightBrowser:
 
     def text(self) -> str:
         return self._page.inner_text("body")
+
+    def picture(self, refs: list[str]) -> Picture:
+        """The whole page as an image. It looks and does not touch: no scroll, focus or click."""
+        with _acting():
+            width, height = self._page.evaluate(_SIZE)
+            height = min(height, MAX_PICTURE_HEIGHT)
+            clip = {"x": 0, "y": 0, "width": width, "height": height}
+            png = self._page.screenshot(full_page=True, clip=clip)
+            found = self._page.evaluate(_BOXES, refs)
+        boxes = {r: tuple(b) for r, b in zip(refs, found, strict=True) if b and b[1] < height}
+        return Picture(png, width, height, boxes)
 
     def _settle(self) -> None:
         # A click that opens nothing is fine.
