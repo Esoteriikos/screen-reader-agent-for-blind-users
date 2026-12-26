@@ -1,0 +1,69 @@
+"""The real browser on the real fixture: extraction, stable refs, acting, submitting."""
+
+from __future__ import annotations
+
+import pathlib
+
+import pytest
+
+from sra.agent import Agent
+from sra.browser import PlaywrightBrowser
+
+PAGES = pathlib.Path(__file__).resolve().parent.parent / "fixtures" / "pages"
+
+
+@pytest.fixture(scope="module")
+def browser():
+    with PlaywrightBrowser() as b:
+        yield b
+
+
+def test_tree_has_roles_names_states(browser) -> None:
+    browser.goto(str(PAGES / "contact.html"))
+    tree = browser.read()
+    assert tree.title == "Contact us - Riverside Council"
+    roles = {n.role for n in tree.nodes}
+    assert {"banner", "navigation", "main", "contentinfo", "search", "form"} <= roles
+    name_field = next(n for n in tree.nodes if n.name == "Full name")
+    assert name_field.role == "textbox" and name_field.required
+    email = next(n for n in tree.nodes if n.name == "Email address")
+    assert email.description == "We only use this to reply."
+    topic = next(n for n in tree.nodes if n.name == "Topic")
+    assert topic.role == "combobox" and "Parking fine" in topic.options
+    current = next(n for n in tree.nodes if n.name == "Contact us" and n.role == "link")
+    assert "current" in current.states
+    skip = tree.nodes[0]
+    assert skip.role == "link" and skip.name == "Skip to main content"
+    assert not any(n.role == "img" for n in tree.nodes), "alt text is the link's name, not a node"
+
+
+def test_refs_are_stable_across_reads(browser) -> None:
+    browser.goto(str(PAGES / "contact.html"))
+    first = browser.read()
+    browser.fill(next(n.ref for n in first.nodes if n.name == "Full name"), "Ada")
+    second = browser.read()
+    assert [n.ref for n in first.nodes] == [n.ref for n in second.nodes]
+    assert next(n for n in second.nodes if n.name == "Full name").value == "Ada"
+
+
+def test_agent_completes_contact_form_with_confirmations(browser) -> None:
+    agent = Agent(browser)
+    summary = agent.open(str(PAGES / "contact.html"))
+    assert "Send message" in summary
+    script = [
+        ("type Ada Lovelace into Full name", "yes"),
+        ("fill in Email address with ada@example.org", "yes"),
+        ("choose Parking fine in Topic", "yes"),
+        ("type Hello into Your message", "yes"),
+        ("tick Send me a copy", "yes"),
+    ]
+    for instruction, answer in script:
+        assert "I propose" in agent.handle(instruction)
+        assert agent.handle(answer).startswith("Done")
+    assert "I propose" in agent.handle("click Send message")
+    first = agent.handle("yes")
+    assert "submits the form" in first and "done.html" not in browser.url()
+    second = agent.handle("yes")
+    assert "done.html" in browser.url()
+    assert "name=Ada+Lovelace" in browser.url() and "topic=Parking+fine" in browser.url()
+    assert "Thank you" in second
