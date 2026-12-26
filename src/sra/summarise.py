@@ -1,20 +1,14 @@
-"""Turn an accessibility tree into a short spoken summary.
+"""Turn an accessibility tree into a short spoken summary, by rules.
 
-Two summarisers share one interface:
-
-- ``ModelSummariser``: any OpenAI-compatible chat endpoint, normally vLLM.
-- ``RuleSummariser``: the offline mode. It has a fixed shape: every form field
-  and every button is always named; links in the main landmark are named up to
-  a budget; whatever is cut is counted so the user can ask for it.
+This is the offline mode. The summary has a fixed shape: every form field and
+every button is named; links are named up to a budget; whatever is cut is
+counted so the user can ask for it. ``model.py`` holds the model-written one.
 """
 
 from __future__ import annotations
 
-import json
-import os
 import re
-import urllib.request
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Protocol
 
 from sra.tree import Node, Tree
@@ -22,6 +16,10 @@ from sra.tree import Node, Tree
 TEXT_ROLES = ("paragraph", "listitem", "cell", "columnheader", "rowheader", "text")
 
 SHORT_TEXT = 12  # announcing shorter text would take as long as reading it
+
+
+class SummaryError(RuntimeError):
+    """The summariser could not produce a summary."""
 
 
 class Summariser(Protocol):
@@ -36,7 +34,7 @@ def _join(items: list[str]) -> str:
     return ", ".join(items[:-1]) + " and " + items[-1]
 
 
-def _field_phrase(n: Node) -> str:
+def field_phrase(n: Node) -> str:
     role = {
         "searchbox": "search field",
         "combobox": "drop-down",
@@ -64,11 +62,11 @@ def _field_phrase(n: Node) -> str:
     return s
 
 
-def _field_phrases(fields: list[Node]) -> list[str]:
+def field_phrases(fields: list[Node]) -> list[str]:
     """One phrase per field; a group's question is said once, before its first option."""
     out, group = [], None
     for f in fields:
-        phrase = _field_phrase(f)
+        phrase = field_phrase(f)
         if f.group and f.group != group:
             phrase = f"{f.group}: {phrase}"
         group = f.group
@@ -160,7 +158,7 @@ class RuleSummariser:
                 continue
             button_names = _join([b.name or "unlabelled" for b in buttons])
             if form and form.role == "search":
-                parts = _field_phrases(fields)
+                parts = field_phrases(fields)
                 line = f"Search: {'; '.join(parts)}"
                 if buttons:
                     line += f", button {button_names}"
@@ -171,7 +169,7 @@ class RuleSummariser:
             head = f"{label}, {len(fields)} field{'' if len(fields) == 1 else 's'}"
             if required:
                 head += f", {required} required"
-            parts = _field_phrases(fields)
+            parts = field_phrases(fields)
             line = f"{head}: {'; '.join(parts)}." if parts else head + "."
             if buttons:
                 line += f" Then {'button' if len(buttons) == 1 else 'buttons'} {button_names}."
@@ -184,7 +182,7 @@ class RuleSummariser:
         parts = []
         loose = [n for n in tree.fields() if n.ref not in in_form]
         if loose:
-            parts.append(f"Fields: {'; '.join(_field_phrases(loose))}.")
+            parts.append(f"Fields: {'; '.join(field_phrases(loose))}.")
         buttons = [n for n in tree.by_role("button") if n.ref not in in_form]
         if buttons:
             parts.append(f"Buttons: {_join([self._button_phrase(b) for b in buttons])}.")
@@ -227,70 +225,11 @@ def _in(node: Node, *roles: str) -> bool:
     return (node.landmark or "").split(" ")[0] in roles
 
 
-def tree_as_text(tree: Tree) -> str:
-    """The tree as one line per node, the way the model and the baseline see it."""
-    return "\n".join(f"[{n.ref}] {n.spoken()}" for n in tree.nodes)
-
-
-@dataclass
-class ModelSummariser:
-    """OpenAI-compatible chat completions. Settings from arguments or SRA_MODEL_* env vars."""
-
-    base_url: str | None = None
-    model: str | None = None
-    api_key: str | None = None
-    timeout: float = 60.0
-    fallback: Summariser | None = None
-
-    PROMPT = (
-        "You write what a screen reader should say about a web page to a blind user. "
-        "You are given the page's accessibility tree, one node per line, with a reference "
-        "in brackets. Write a short spoken summary, under 120 words, in this order: the page "
-        "title and its landmarks; the headings; every form with its fields, saying which are "
-        "required; every button by its exact name; the main links by exact name. Never invent "
-        "a control. Never drop a form field or a button. Use the exact accessible names so the "
-        "user can refer to them. Plain sentences, no lists, no markdown."
-    )
-
-    def summarise(self, tree: Tree) -> str:
-        base = (self.base_url or os.environ.get("SRA_MODEL_BASE_URL") or "").rstrip("/")
-        model = self.model or os.environ.get("SRA_MODEL_NAME") or ""
-        key = self.api_key or os.environ.get("SRA_MODEL_API_KEY") or ""
-        if not base or not model:
-            if self.fallback:
-                return self.fallback.summarise(tree)
-            raise RuntimeError("Set SRA_MODEL_BASE_URL and SRA_MODEL_NAME to use the model.")
-        body = json.dumps(
-            {
-                "model": model,
-                "messages": [
-                    {"role": "system", "content": self.PROMPT},
-                    {"role": "user", "content": tree_as_text(tree)},
-                ],
-                "temperature": 0,
-            }
-        ).encode()
-        req = urllib.request.Request(
-            f"{base}/chat/completions",
-            data=body,
-            headers={
-                "Content-Type": "application/json",
-                "Authorization": f"Bearer {key or 'none'}",
-            },
-        )
-        try:
-            with urllib.request.urlopen(req, timeout=self.timeout) as resp:  # noqa: S310
-                data = json.loads(resp.read())
-            return data["choices"][0]["message"]["content"].strip()
-        except Exception:
-            if self.fallback:
-                return self.fallback.summarise(tree)
-            raise
-
-
-def make_summariser(kind: str) -> Summariser:
-    if kind == "rule":
-        return RuleSummariser()
-    if kind == "model":
-        return ModelSummariser(fallback=RuleSummariser())
-    raise ValueError(f"unknown summariser {kind!r}; use rule or model")
+def tree_as_text(tree: Tree, private: bool = False) -> str:
+    """The tree as one line per node. ``private`` hides what the user typed into text fields."""
+    lines = []
+    for n in tree.nodes:
+        if private and n.value and n.role in {"textbox", "searchbox", "spinbutton"}:
+            n = replace(n, value="filled in")
+        lines.append(f"[{n.ref}] {n.spoken()}")
+    return "\n".join(lines)
