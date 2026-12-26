@@ -11,7 +11,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
-from sra.actions import Action, propose, propose_action
+from sra.actions import Action, propose
 from sra.browser import Browser, BrowserError
 from sra.goal import arrival
 from sra.summarise import RuleSummariser, Summariser, SummaryError, tree_as_text
@@ -36,6 +36,7 @@ class Options:
     """Ways to say less. Each can be turned off, so its saving can be measured alone."""
 
     goal_first: bool = True  # ask what the user wants instead of summarising the page
+    short_turns: bool = True  # name the action and ask; report only what is not as asked
 
 
 @dataclass
@@ -113,7 +114,7 @@ class Agent:
             chosen = self._chosen(words, choices)
             if chosen is not None:
                 self.pending = chosen
-                return self.say(propose_action(chosen).message)
+                return self.say(chosen.question(self.options.short_turns))
             if YES.fullmatch(words):
                 return self.say("Nothing is waiting for a yes.")
             return self.say(self._respond(text))
@@ -181,6 +182,8 @@ class Agent:
         self.pending, self.choices = proposal.action, proposal.choices
         if self.options.goal_first and proposal.wish:
             return self._summarise(tree, wish=text)
+        if proposal.action:
+            return proposal.action.question(self.options.short_turns)
         return proposal.message
 
     def _list(self, tree: Tree, roles: tuple[str, ...], word: str) -> str:
@@ -203,9 +206,12 @@ class Agent:
             self._drop()
             return self.say("The page changed since I asked. Nothing was done. Say it again.")
         if action.irreversible:
-            consequence = action.consequence(tree)
+            short = self.options.short_turns
+            consequence = action.consequence(tree, short)
             if consequence != self.warned:
                 self.warned = consequence
+                if short:
+                    return self.say(f"{consequence} Yes again?")
                 return self.say(f"{consequence} Say yes again to go ahead, or no to stop.")
         self._drop()
         try:
@@ -240,6 +246,8 @@ class Agent:
             self.events.append(Event("page", after.url))
             page = arrival(after) if self.options.goal_first else self._summarise(after)
             return f"Done. {page}"
+        if self.options.short_turns and action.kind not in {"click", "press"}:
+            return "Done." if action.worked(after) else self._not_as_asked(action, after)
         if action.kind == "fill":
             return f"Done. Typed {action.spoken_text} into {action.node.name}."
         if action.kind == "select":
@@ -260,3 +268,15 @@ class Agent:
         if gained < 0:
             return f"Done. {-gained} items disappeared."
         return "Done. The page did not change."
+
+    @staticmethod
+    def _not_as_asked(action: Action, after: Tree) -> str:
+        """The page accepted the action but holds something else, such as a reformatted number."""
+        n = after.find(action.ref)
+        name = action.node.name or "the field"
+        if n is None:
+            return f"I did it, but {name} is no longer on the page."
+        if action.kind in {"check", "uncheck"}:
+            state = "checked" if "checked" in n.states else "not checked"
+            return f"I did it, but {name} is {state}."
+        return f"I did it, but {name} now says {n.value or 'nothing'}."

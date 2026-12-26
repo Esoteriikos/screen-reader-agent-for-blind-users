@@ -56,7 +56,42 @@ class Action:
             return f"Press {self.text} in {label}"
         return f"{self.kind} {label}"
 
-    def consequence(self, tree: Tree) -> str:
+    def question(self, short: bool = False) -> str:
+        """The proposal as it is said. The short form tells the kind of control by its verb."""
+        if not short:
+            return f"I propose: {self.describe()}. Yes to continue?"
+        n = self.node
+        name = n.name or f"the unlabelled {_role_word(n)}"
+        if self.kind == "click":
+            said = f"{'Open' if n.role == 'link' else 'Press'} {name}"
+        elif self.kind == "fill":
+            said = f"Type {self.spoken_text} into {name}"
+        elif self.kind == "select":
+            said = f"Set {name} to {self.text}"
+        elif self.kind == "press":
+            said = f"Press {self.text} in {name}"
+        elif n.role == "radio":
+            return f"Choose {name}{f' for {n.group}' if n.group else ''}".rstrip("?") + "?"
+        else:
+            said = f"{'Check' if self.kind == 'check' else 'Uncheck'} {name}"
+        if n.group:
+            said += f" under {n.group}"
+        return said.rstrip("?") + "?"
+
+    def worked(self, after: Tree) -> bool:
+        """The page now holds what was asked for. Only for actions that set a field."""
+        n = after.find(self.ref)
+        if n is None:
+            return False
+        if self.kind == "fill":
+            if n.input_type == "password":
+                return bool(n.value)  # what it holds is never read
+            return " ".join((n.value or "").split()) == " ".join(self.text.split())
+        if self.kind == "select":
+            return n.value == self.text
+        return ("checked" in n.states) == (self.kind == "check")
+
+    def consequence(self, tree: Tree, short: bool = False) -> str:
         """What an irreversible action will do, for the second confirmation."""
         n = self.node
         if n.form:
@@ -65,6 +100,11 @@ class Action:
             empty_required = [
                 m for m in fields if m.required and not m.value and "checked" not in m.states
             ]
+            if short:
+                s = f"This sends the form, {len(filled)} of {len(fields)} fields filled"
+                if empty_required:
+                    s += f". Still empty: {', '.join(m.name for m in empty_required)}"
+                return s + ". It cannot be undone."
             s = f"This submits the form with {len(fields)} fields"
             if filled:
                 s += f", {len(filled)} filled in"
@@ -73,7 +113,11 @@ class Action:
                     m.name for m in empty_required
                 )
             return s + ". It cannot be undone from this page."
-        return f"'{n.name}' sounds like an action that cannot be undone."
+        return (
+            "It cannot be undone."
+            if short
+            else (f"'{n.name}' sounds like an action that cannot be undone.")
+        )
 
 
 @dataclass
@@ -310,4 +354,4 @@ def _resolve(kind: str, node: Node, text: str) -> Proposal:
 
 
 def propose_action(action: Action) -> Proposal:
-    return Proposal(action, f"I propose: {action.describe()}. Yes to continue?")
+    return Proposal(action, action.question())
