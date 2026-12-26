@@ -125,6 +125,7 @@ class Proposal:
     action: Action | None
     message: str
     choices: list[Action] = field(default_factory=list)
+    also: list[Action] = field(default_factory=list)  # done with the same yes, fields only
     wish: bool = False  # names no control here, so it may be what the user wants to achieve
 
 
@@ -284,7 +285,7 @@ def propose(tree: Tree, instruction: str) -> Proposal:
         ]
         if not boxes:
             return Proposal(None, "There is no search field on this page.", wish=True)
-        return _resolve("fill", boxes[0], text)
+        return resolve("fill", boxes[0], text)
     if kind == "press" and not target:
         return Proposal(None, f"Say which control to press {text} in.")
     roles = {
@@ -312,11 +313,11 @@ def propose(tree: Tree, instruction: str) -> Proposal:
     distinct = list({(n.name, n.href or n.ref): n for n in reversed(found)}.values())[::-1]
     if len(distinct) > 1:
         return _ask_which(target, kind, distinct[:4], text)
-    return _resolve(kind, distinct[0], text)
+    return resolve(kind, distinct[0], text)
 
 
 def _ask_which(target: str, kind: str, nodes: list[Node], text: str) -> Proposal:
-    resolved = [(n, _resolve(kind, n, text).action) for n in nodes]
+    resolved = [(n, resolve(kind, n, text).action) for n in nodes]
     options = [(n, a) for n, a in resolved if a is not None]
     spoken = "; ".join(
         f"{i}, {_role_word(n)} '{n.name}'" + (f" in {n.landmark}" if n.landmark else "")
@@ -326,7 +327,7 @@ def _ask_which(target: str, kind: str, nodes: list[Node], text: str) -> Proposal
     return Proposal(None, message, [a for _, a in options])
 
 
-def _resolve(kind: str, node: Node, text: str) -> Proposal:
+def resolve(kind: str, node: Node, text: str) -> Proposal:
     """The final action for one chosen node."""
     if kind == "click" and node.role == "radio":
         kind = "check"
