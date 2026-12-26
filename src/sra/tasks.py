@@ -5,6 +5,7 @@ control has not been named since the page loaded, the driver first asks for the
 matching list, as a user would have to. When the agent asks for the goal, the
 driver says it in one of the task's two wordings. It says yes only to a
 proposal for the control the task expects, so a wrong proposal fails the task.
+``hear`` stands between the driver and the agent, for speech recognition.
 """
 
 from __future__ import annotations
@@ -72,6 +73,8 @@ class TaskResult:
     inputs: int = 0
     model_failures: int = 0
     final: Tree | None = None
+    said: list[str] = field(default_factory=list)  # by the agent, in order
+    heard: list[str] = field(default_factory=list)  # what the user said, as it was heard
 
     @property
     def ok(self) -> bool:
@@ -137,13 +140,14 @@ def run_task(
     log: Callable[[str], None] | None = None,
     options: Options = DEFAULT,
     other_words: bool = False,
+    hear: Callable[[str], str] = str,
 ) -> TaskResult:
     result = TaskResult(task)
     agent = Agent(browser, summariser, options)
 
     def tell(words: str) -> str:
         result.inputs += 1
-        reply = agent.handle(words)
+        reply = agent.handle(hear(words))
         if log:
             log(f"You: {words}")
             log(f"Agent: {reply}")
@@ -206,6 +210,8 @@ def run_task(
     if result.ok:
         result.failures = task.failures(browser.url(), browser.text())
     result.words = agent.words_said()
+    result.said = [e.text for e in agent.events if e.kind == "said"]
+    result.heard = [e.text for e in agent.events if e.kind == "heard"]
     result.model_failures = agent.model_failures
     result.final = agent.tree
     return result

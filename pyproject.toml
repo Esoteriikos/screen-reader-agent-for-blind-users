@@ -37,6 +37,7 @@ sra = "sra.cli:main"
 
 [dependency-groups]
 dev = [
+  "numpy>=1.26",
   "pytest>=8.0",
   "ruff>=0.8",
 ]

@@ -1,6 +1,6 @@
 """How far the agent gets on pages with broken accessibility, and on very large pages.
 
-Broken pages: ten tasks, each on a page with a common accessibility failure,
+Broken pages: eleven tasks, each on a page with a common accessibility failure,
 with the agent's repairs off and on. Large pages: the time to read a page and
 answer, and the words said, as the number of controls grows.
 

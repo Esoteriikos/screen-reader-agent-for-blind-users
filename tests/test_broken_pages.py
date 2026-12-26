@@ -64,3 +64,13 @@ def test_repair_changes_nothing_on_well_made_pages(browser: PlaywrightBrowser) -
         plain = browser.read()
         browser.repair = True
         assert browser.read() == plain, page.name
+
+
+@pytest.mark.browser
+def test_text_never_lands_in_the_field_that_steals_the_focus(browser) -> None:
+    agent = Agent(browser)
+    agent.open(str(FIXTURES / "broken" / "focus-trap.html"))
+    agent.handle("type When do you open into Your question")
+    assert agent.handle("yes") == "Done."
+    held = {n.name: n.value for n in browser.read().fields()}
+    assert held == {"Newsletter email": "", "Your question": "When do you open"}

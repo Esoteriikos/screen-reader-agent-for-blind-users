@@ -26,7 +26,7 @@ import argparse
 import json
 import pathlib
 import sys
-from dataclasses import dataclass, fields
+from dataclasses import dataclass, field, fields
 
 from report import ROOT, about, write
 from sra.agent import Options
@@ -57,9 +57,14 @@ KINDS = [
 class Cost:
     words: int = 0
     inputs: int = 0
+    heard: list[str] = field(default_factory=list)
 
     def hear(self, *nodes: Node) -> None:
-        self.words += sum(len(n.spoken().split()) for n in nodes)
+        self.hear_text(*(n.spoken() for n in nodes))
+
+    def hear_text(self, *texts: str) -> None:
+        self.heard += texts
+        self.words += sum(len(t.split()) for t in texts)
 
 
 def _kind(node: Node) -> set[str]:
@@ -87,7 +92,7 @@ def readout(result: TaskResult, by_kind: bool) -> Cost:
     for act in result.acts:
         nodes = act.tree.nodes
         if act.new_page:
-            cost.words += len(act.tree.title.split())
+            cost.hear_text(act.tree.title)
             place = -1
         target = next(i for i, n in enumerate(nodes) if n.ref == act.ref)
         heard = _path(nodes, place, target)
@@ -100,7 +105,7 @@ def readout(result: TaskResult, by_kind: bool) -> Cost:
     assert result.final is not None
     last = result.acts[-1].tree
     if result.final.url != last.url:
-        cost.words += len(result.final.title.split())
+        cost.hear_text(result.final.title)
     cost.hear(*_result_nodes(last, result.final))
     return cost
 

@@ -12,6 +12,18 @@ from sra.tree import Tree
 _EXTRACT_JS = (pathlib.Path(__file__).parent / "extract.js").read_text(encoding="utf-8")
 
 
+# Typing goes to whatever has the focus. A page that takes the focus back would get the text in
+# another field, so such a field is given its value directly.
+_CAN_HOLD_FOCUS = "el => { el.focus(); return document.activeElement === el; }"
+_SET_VALUE = """(el, text) => {
+  const own = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el), "value");
+  if (!own || !own.set || el.disabled || el.readOnly) return false;
+  own.set.call(el, text);
+  for (const kind of ["input", "change"]) el.dispatchEvent(new Event(kind, { bubbles: true }));
+  return true;
+}"""
+
+
 class BrowserError(RuntimeError):
     """An action the page refused, for example a control covered by a dialog."""
 
@@ -110,7 +122,11 @@ class PlaywrightBrowser:
 
     def fill(self, ref: str, text: str) -> None:
         with _acting():
-            self._locator(ref).fill(text)
+            field = self._locator(ref)
+            if field.evaluate(_CAN_HOLD_FOCUS):
+                field.fill(text)
+            elif not field.evaluate(_SET_VALUE, text):
+                raise BrowserError("the page does not let this field be typed into")
 
     def check(self, ref: str, checked: bool = True) -> None:
         with _acting():
