@@ -8,6 +8,7 @@ confirmed ``pending`` action.
 
 from __future__ import annotations
 
+import contextlib
 import re
 from dataclasses import dataclass, field, replace
 
@@ -130,6 +131,13 @@ class Agent:
     # ----- the one entry point for the user's words -----
 
     def handle(self, utterance: str) -> str:
+        try:
+            return self._hear(utterance)
+        except BrowserError as exc:
+            self._drop()
+            return self.say(f"I cannot read the page: {exc}. Nothing was done.")
+
+    def _hear(self, utterance: str) -> str:
         self.events.append(Event("heard", utterance))
         text = utterance.strip()
         if not text:
@@ -272,11 +280,15 @@ class Agent:
                 again = "Yes again?" if short else "Say yes again to go ahead, or no to stop."
                 return self.say(f"{news} {consequence} {again}".strip())
         self._drop()
+        done_before = len(self.actions_done())
         try:
             result = self._fill_in(planned) if len(planned) > 1 else self._execute(action)
         except BrowserError as exc:
-            self.refresh()
+            if len(self.actions_done()) > done_before:
+                return self.say(f"I did it, but then I could not read the page: {exc}.")
             result = f"That did not work: {exc}. Check the page before trying again."
+            with contextlib.suppress(BrowserError):
+                self.refresh()
         return self.say(f"{result} {news}".strip())
 
     def _fill_in(self, actions: list[Action]) -> str:
@@ -290,10 +302,18 @@ class Agent:
             before = self.tree or self.refresh()
             if not _still_there(action, before):
                 return f"{so_far}The page changed, so I stopped. Not filled in: {left}."
+            acted = len(self.actions_done())
             try:
                 after = self._act(action)
             except BrowserError as exc:
-                self.refresh()
+                if len(self.actions_done()) > acted:
+                    left = ", ".join(a.node.name for a in actions[i + 1 :]) or "nothing"
+                    return (
+                        f"Filled in {', '.join([*done, action.node.name])}, but then I could not "
+                        f"read the page: {exc}. Not filled in: {left}."
+                    )
+                with contextlib.suppress(BrowserError):
+                    self.refresh()
                 return f"{so_far}{action.node.name} did not work: {exc}. Not filled in: {left}."
             done.append(action.node.name)
             if after.url != before.url or after.title != before.title:

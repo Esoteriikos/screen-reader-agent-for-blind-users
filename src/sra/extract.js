@@ -44,9 +44,9 @@
       for (let p = el.parentElement; p; p = p.parentElement) clickable.delete(p);
     }
   }
-  function hasControls(el) {
-    return !!el.querySelector(CONTROLS) || Array.from(clickable).some(c => c !== el && el.contains(c));
-  }
+  const holdsClickable = new Set();
+  for (const c of clickable) for (let p = c.parentElement; p && !holdsClickable.has(p); p = p.parentElement) holdsClickable.add(p);
+  function hasControls(el) { return !!el.querySelector(CONTROLS) || holdsClickable.has(el); }
   let next = parseInt(root.dataset.sraNext || "1", 10);
   const nodes = [];
 
@@ -176,8 +176,10 @@
     if (!by) return "";
     return clean(by.split(/\s+/).map(id => { const t = document.getElementById(id); return t ? text(t) : ""; }).join(" "));
   }
+  const elements = new Map(); // by reference; searching the page for each one is slow on large pages
   function ref(el) {
     if (!el.dataset.sraRef) { el.dataset.sraRef = "e" + next; next += 1; }
+    elements.set(el.dataset.sraRef, el);
     return el.dataset.sraRef;
   }
   // The question a control belongs to: "Right to work: Yes" rather than just "Yes".
@@ -360,7 +362,7 @@
   if (repair) {
     for (const n of nodes) {
       if (n.name || !(isControl(n) || n.role === "radio")) continue;
-      n.name = guess(document.querySelector(`[data-sra-ref="${n.ref}"]`), n.role);
+      n.name = guess(elements.get(n.ref), n.role);
       n.guessed = !!n.name;
     }
   }
@@ -368,7 +370,7 @@
   for (const n of nodes) if (isControl(n)) times[n.role + n.name] = (times[n.role + n.name] || 0) + 1;
   for (const n of nodes) {
     const repeated = isControl(n) && (!n.name || times[n.role + n.name] > 1);
-    n.place = repeated ? placeOf(document.querySelector(`[data-sra-ref="${n.ref}"]`)) : null;
+    n.place = repeated ? placeOf(elements.get(n.ref)) : null;
   }
   root.dataset.sraNext = String(next);
   return { url: location.href, title: document.title, nodes: nodes };

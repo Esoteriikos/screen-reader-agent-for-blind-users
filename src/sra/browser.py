@@ -84,13 +84,23 @@ class PlaywrightBrowser:
         return self._browser.version
 
     def goto(self, url: str) -> None:
+        from playwright.sync_api import Error
+
         with _acting():
-            self._page.goto(to_url(url))
-        self._page.wait_for_load_state()
+            try:
+                self._page.goto(to_url(url))
+            except Error as exc:
+                # The browser's own error page for the last address can still be on its way.
+                if "interrupted by another navigation" not in str(exc):
+                    raise
+                self._page.wait_for_load_state()
+                self._page.goto(to_url(url))
+            self._page.wait_for_load_state()
 
     def read(self) -> Tree:
-        self._page.wait_for_load_state()
-        data = self._page.evaluate(_EXTRACT_JS, self.repair)
+        with _acting():
+            self._page.wait_for_load_state()
+            data = self._page.evaluate(_EXTRACT_JS, self.repair)
         return Tree.from_dict(data)
 
     def click(self, ref: str) -> None:
