@@ -52,11 +52,12 @@ def test_agent_completes_contact_form_with_confirmations(browser) -> None:
         ("tick Send me a copy", "yes"),
     ]
     for instruction, answer in script:
-        assert "I propose" in agent.handle(instruction)
+        agent.handle(instruction)
+        assert agent.pending is not None
         assert agent.handle(answer).startswith("Done")
-    assert "I propose" in agent.handle("click Send message")
+    assert agent.handle("click Send message") == "Press Send message?"
     first = agent.handle("yes")
-    assert "submits the form" in first and "done.html" not in browser.url()
+    assert "sends the form" in first and "done.html" not in browser.url()
     second = agent.handle("yes")
     assert "done.html" in browser.url()
     assert "name=Ada+Lovelace" in browser.url() and "topic=Parking+fine" in browser.url()

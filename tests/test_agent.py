@@ -10,6 +10,7 @@ from doubles import CannedSummariser, RecordingBrowser
 from sra.agent import Agent, Options
 
 DEFAULT = Options()
+LONG_TURNS = Options(short_turns=False)
 
 
 def make(tree, options=DEFAULT):
@@ -26,7 +27,7 @@ def test_open_speaks_summary(tree) -> None:
 
 
 def test_no_action_before_yes(tree) -> None:
-    browser, agent = make(tree)
+    browser, agent = make(tree, LONG_TURNS)
     reply = agent.handle("type Ada into Full name")
     assert "I propose" in reply
     assert browser.actions == [("goto", tree.url)], "proposal must not touch the browser"
@@ -54,7 +55,7 @@ def test_no_cancels(tree) -> None:
 
 
 def test_irreversible_needs_two_confirmations_and_names_consequence(tree) -> None:
-    browser, agent = make(tree)
+    browser, agent = make(tree, LONG_TURNS)
     agent.handle("click Send message")
     first = agent.handle("yes")
     assert "submits the form" in first
@@ -150,7 +151,7 @@ def test_yes_is_refused_when_the_page_changed(tree) -> None:
 
 
 def test_consequence_is_repeated_when_the_form_changed(tree) -> None:
-    browser, agent = make(tree)
+    browser, agent = make(tree, LONG_TURNS)
     agent.handle("click Send message")
     first = agent.handle("yes")
     browser.fill("e17", "Ada")
@@ -166,7 +167,7 @@ def test_choosing_by_number_still_needs_a_yes(tree) -> None:
     tree.nodes.append(replace(tree.nodes[6], ref="e99", href="other.html"))
     browser, agent = make(tree)
     assert "Say the number" in agent.handle("click Parking")
-    assert "I propose" in agent.handle("the second one")
+    assert agent.handle("the second one") == "Open Parking?"
     assert browser.actions == [("goto", tree.url)]
     agent.handle("yes")
     assert browser.actions[-1] == ("click", "e99")
@@ -194,3 +195,34 @@ def test_a_named_control_with_a_wrong_value_is_not_taken_as_a_goal(tree) -> None
     _, agent = make(tree)
     assert "has no option 'Purple'" in agent.handle("choose Purple in Topic")
     assert "cannot find a text field" in agent.handle("type Ada into Nickname")
+
+
+def test_short_turns_keep_both_confirmations(tree) -> None:
+    browser, agent = make(tree)
+    assert agent.handle("click Send message") == "Press Send message?"
+    first = agent.handle("yes")
+    assert first.startswith("This sends the form, 1 of 5 fields filled. Still empty: Full name")
+    assert first.endswith("It cannot be undone. Yes again?")
+    assert browser.actions == [("goto", tree.url)], "one yes must not submit"
+    browser.fill("e17", "Ada")
+    done_before = list(browser.actions)
+    assert "2 of 5" in agent.handle("yes"), "a changed form is described again"
+    assert browser.actions == done_before
+    agent.handle("yes")
+    assert browser.actions[-1] == ("click", "e22")
+
+
+def test_short_report_says_when_the_page_holds_something_else(tree, monkeypatch) -> None:
+    browser, agent = make(tree)
+    assert agent.handle("type Ada into Full name") == "Type 'Ada' into Full name?"
+    assert agent.handle("yes") == "Done."
+    monkeypatch.setattr(browser, "fill", lambda ref, text: browser._replace(ref, value="020 7946"))
+    agent.handle("type 0207946 into Full name")
+    assert agent.handle("yes") == "I did it, but Full name now says 020 7946."
+
+
+def test_short_questions_say_the_kind_of_control_by_the_verb(tree) -> None:
+    _, agent = make(tree)
+    assert agent.handle("click Services") == "Open Services?"
+    assert agent.handle("choose Parking fine in Topic").endswith("Set Topic to Parking fine?")
+    assert agent.handle("tick Send me a copy").endswith("Check Send me a copy of this message?")
