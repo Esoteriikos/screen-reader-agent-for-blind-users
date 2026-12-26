@@ -21,7 +21,7 @@ From the roadmap in `Github_Updates/github-roadmap.md`. Standards in `Github_Upd
 1. *Short summaries that never omit the control the user needs.* A summary that lists every link on a news home page is as long as the page. A summary that lists only the "main" actions will one day drop the "Skip to content" link or the fourth filter checkbox that the user's task depends on. The design here is a fixed summary shape with a budget per section, plus a guarantee: every form control and every button is always named, links inside `main` are named up to the budget, and anything cut is counted ("and 14 more links") with a command to hear them. The coverage test checks, for every task in the task set, that each control the task needs appears by name in the first summary. Where it does not, the result is reported, not hidden.
 2. *Actions that are always confirmed and never surprising.* The agent proposes exactly one concrete action, names the element by role and accessible name, and does nothing until the user says yes. Actions that cannot be undone (submit, pay, delete, send, order) need a second confirmation that names the consequence ("this submits the form with 3 fields"). WCAG 3.3.4 "Error Prevention (Legal, Financial, Data)" asks for submissions to be reversible, checked or confirmed; the agent applies that rule to its own behaviour. A test drives the agent with a recording browser and asserts that no browser action happens before a yes, and that an irreversible action with one yes does not run.
 
-**Standards read and used.**
+**Standards used.** The clauses cited here were checked against the W3C text on 2026-12-25. Accname 1.2 and HTML-AAM 1.0 are Working Drafts.
 
 - WCAG 2.2, W3C Recommendation, https://www.w3.org/TR/WCAG22/ — 1.3.1 Info and Relationships, 2.4.1 Bypass Blocks, 2.4.6 Headings and Labels, 3.3.2 Labels or Instructions, 3.3.4 Error Prevention, 4.1.2 Name, Role, Value.
 - WAI-ARIA 1.2, W3C Recommendation, https://www.w3.org/TR/wai-aria-1.2/ — roles, states and properties; landmark roles (`banner`, `navigation`, `main`, `complementary`, `contentinfo`, `search`, `form`, `region`).
@@ -29,30 +29,40 @@ From the roadmap in `Github_Updates/github-roadmap.md`. Standards in `Github_Upd
 - HTML Accessibility API Mappings 1.0, https://www.w3.org/TR/html-aam-1.0/ — which implicit role each HTML element gets (`<a href>` is a link, `<button>` a button, `<nav>` navigation, `<h1>` heading level 1, and so on).
 - ARIA Authoring Practices Guide, https://www.w3.org/WAI/ARIA/apg/ — patterns (accordion, tabs, dialog) used when writing fixture pages so they look like pages built to the guide.
 
-**Parts:** browser control (Playwright, Chromium), accessibility tree extractor (injected script, stable element references), summariser (rule-based, scripted, model-backed), intent parser and action proposer, confirmation gate, speech (text-to-speech and speech-to-text, optional), task set on local fixture pages, measurement script.
+**Parts:** browser control (Playwright, Chromium), accessibility tree extractor (injected script, stable element references), summariser (served model with a coverage check, or rules when offline), instruction parser and action proposer, confirmation gate, speech on CUDA (Kokoro out, faster-whisper in), task set on local pages, comparison script.
 
 | Level | Features |
 |---|---|
-| 1 Works | `sra run fixtures/pages/contact.html` loads a page, speaks a summary, takes instructions in text mode, proposes one action, executes after yes; irreversible actions need a second yes; 20 tasks on local pages with success checks; tests for coverage, confirmation and task completion; CI |
-| 2 Measured | Words spoken and steps taken per task for the agent against a document-order read-out of the same tree, over the 20 tasks, in `results/`; where the summary omits a needed control, counted and reported |
+| 1 Works | `sra open fixtures/pages/contact.html` loads a page, speaks a summary, takes instructions in text mode, proposes one action, executes after yes; irreversible actions need a second yes; 20 tasks on local pages with success checks; tests for coverage, confirmation and task completion; CI |
+| 2 Measured | Words heard and inputs given per task, for the agent against reading the same tree in document order and by quick keys, over the 20 tasks, in `results/`; controls the summary omits are counted and reported |
 | 3 Hard part | A summariser that adapts the budget to the task (asks what the user wants first, then summarises what matters); recovery when the proposed element is ambiguous (two "Submit" buttons); live pages with dynamic content, re-reading only what changed |
 | 4 Proven | Pages with broken accessibility (unlabelled buttons, div soup, focus traps); timing with a real voice pipeline; a study protocol written for blind participants, and the honest statement that this repo stops before running it |
 
 - **Hard problem:** stated above. Coverage versus length, and confirmation that is strict without becoming tiresome.
-- **Baseline:** document-order read-out of the accessibility tree, standing in for a screen reader's browse mode.
-- **Done when (level 1):** one command runs a task on a local fixture page end to end in text mode; every one of the 20 tasks has a success check and the agent passes it when driven by the scripted instructions; the coverage test reports which needed controls the first summary names; the confirmation test proves no action runs before a yes; CI is green; README has one real run's output.
+- **Baseline:** two read-outs of the same tree. Document order stands in for listening from the top. Quick keys, jumping between items of one kind, stand in for a practised screen reader user who makes no mistakes, and are the harder one to beat.
+- **Done when (level 1):** one command runs a task on a local fixture page end to end in text mode; every one of the 20 tasks has a success check and the agent passes it when driven by the instructions in `fixtures/tasks.json`; the coverage test reports which needed controls the first summary names; the confirmation test proves no action runs before a yes; CI is green; README has one real run's output.
 - **Done when (level 2):** `results/` has per-task words and steps for agent and baseline, produced by one script, with the command in the README, and the README says where the agent is longer or fails.
 - **Needs:** Chromium via Playwright. A GPU machine for the models: vLLM serving an OpenAI-compatible endpoint for summaries, `faster-whisper` on CUDA for speech-to-text, and a CUDA text-to-speech model for output. Text mode with the rule-based summariser is a documented offline mode. Tests that need CUDA are marked `gpu`.
 - **Risk:** the task set is written by the author, so it can only measure what the author thought of. The fixture pages are hand-written, so they are cleaner than most of the web. Both are stated in the README limits.
 
 ## Status
 
-Level 1 in progress.
+**Level 2 reached for the offline mode, 2026-12-25.**
+
+- Level 1 is done: the commands, confirmed actions, 20 checked tasks, coverage tests and CI.
+- Level 2 is measured with rule-based summaries, in `results/tasks-rules.json`. All tasks complete. The agent needs fewer inputs in total than either read-out but makes the user hear more words than both. On listening, the answer to this project's question is no so far.
+- The model-written summary and speech have not been run on a GPU machine. Their logic is tested here, and the calls match the libraries' published signatures. The tests marked `gpu` and the model row in the README are waiting for that machine.
+
+Next, level 3, in the order the numbers suggest:
+
+1. Ask what the user wants first, and summarise for that. The first summaries are about half of what the agent says, and on their own they are longer than doing every task by quick keys.
+2. Say less per step, which is the other half. The proposal repeats the instruction and the report repeats the proposal. Confirmations must stay, but they can be shorter.
+3. Take several fields in one utterance, then confirm them together. Forms are where the agent needs more inputs than quick keys.
 
 ## Decisions
 
 - **2026-12-25, fixture pages are hand-written models of public pages, not saved copies.** The brief said local static copies. Saving real pages pulls in megabytes of scripts and tracking, breaks offline, and raises licence questions. Each fixture is a small page built the way the public page it is modelled on is built (same landmarks, heading structure, form layout, control names), with a comment at the top naming the model. The cost is that fixtures are cleaner than real pages; level 4 adds broken ones.
-- **2026-12-25, own extractor script rather than Playwright's `accessibility.snapshot()`.** Playwright has deprecated that API and the replacement `aria_snapshot()` returns YAML text without element handles, so there would be nothing to click. The extractor walks the DOM, computes role, name and states by a reduced accname algorithm, and stamps each interactive element with a `data-sra-ref` attribute so a later action can find exactly the element the summary named. Refs are kept across re-reads of the same page, so "click e7" means the same thing before and after a dialog opens.
+- **2026-12-25, own extractor script rather than Playwright's snapshot.** (Corrected: an earlier version said Playwright's snapshot has no element references. The current one does.) Playwright's `aria_snapshot_json()` gives roles, names, states and references. It does not give form membership, a radio button's group question, drop-down options, hints or input types, and the confirmation gate and the summary need those. The extractor uses a reduced name computation, so a test compares its roles and names with Playwright's on every fixture page.
 - **2026-12-25, the model writes the summary, rules check it.** (Replaces an earlier decision that made the rules the default.) Summaries come from an OpenAI-compatible endpoint, normally vLLM. A model can drop a control, so its text is checked against the tree and any field or button it left out is added by name. The rule-based summariser stays as the offline mode. Canned summaries and the recording browser are test doubles and live under `tests/`.
 - **2026-12-25, every change goes through a pull request.** Work before this date was committed to `main` directly.
 - **2026-12-25, `file://` URLs for fixtures.** Chromium submits GET forms to `file://` targets, so a results page can read the query string and show a confirmation. No local server, no ports, nothing to clean up.
