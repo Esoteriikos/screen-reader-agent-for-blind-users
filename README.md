@@ -1,19 +1,7 @@
 # screen-reader-agent-for-blind-users
 
-Spoken page summaries, confirmed actions, task success tests
+A browser agent that speaks a short summary of a web page and acts only after the user says yes, built to answer whether that gets a blind user through a task with less listening than a screen reader read-out.
 
-**Status:** Level 0 of 4 (scaffold only, nothing runs yet). Backlog in the project roadmap.
+It is not a certified assistive product, and evaluation with blind users is pending.
 
-See `PLAN.md` for scope, levels and what done means.
-
-## Quickstart
-
-Not yet.
-
-## Results
-
-None yet.
-
-## Limits
-
-Nothing is built.
+See `PLAN.md` for the design, the levels and the decisions.
